@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#173b2b" />
+<title>Garden Life — Grow & Thrive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="game-shell">
+  <canvas id="world"></canvas>
+  <div class="world-vignette"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Garden Life home"><span class="brand-mark">✿</span><span><b>garden life</b><small>GROW & THRIVE</small></span></a>
+    <div class="season-pill"><span class="sun-icon">☀</span><span><b>Sunny day</b><small>Spring · Day 12</small></span><i></i></div>
+    <div class="top-stats">
+      <div class="stat-chip coin-chip"><span>◉</span><b id="coins">250</b><small>COINS</small><button id="sell-all" title="Sell all harvest">＋</button></div>
+      <div class="stat-chip"><span>✦</span><b id="level">1</b><small>LEVEL</small></div>
+      <button id="settings-button" class="round-icon" title="Settings">⚙</button>
+    </div>
+  </header>
+  <main>
+    <aside class="left-rail">
+      <div class="rail-label">YOUR FARM</div>
+      <button class="rail-button active" data-tab="farm"><span>⌂</span><b>Garden</b></button>
+      <button class="rail-button" data-tab="journal"><span>▤</span><b>Journal</b><em>3</em></button>
+      <button class="rail-button" data-tab="pets"><span>♧</span><b>Pets</b></button>
+      <div class="rail-divider"></div>
+      <div class="rail-label">VISIT</div>
+      <button class="rail-button" data-tab="shops"><span>♧</span><b>Shops</b><i class="live-dot"></i></button>
+      <button class="rail-button" data-tab="market"><span>⌁</span><b>Market</b></button>
+      <div class="rail-bottom"><div class="avatar-mini">🌱</div><span><b>Sproutling</b><small>Beginner farmer</small></span><span class="more">···</span></div>
+    </aside>
+    <section class="scene-ui">
+      <div class="scene-heading"><div><div class="eyebrow"><span class="live-dot"></span> YOUR PERSONAL PLOT</div><h1>Sunflower <span>Meadow</span></h1></div><button id="expand-button" class="expand-btn">↗ <span>Expand</span></button></div>
+      <div class="floating-note" id="toast"><span>🌱</span><span>Welcome home, gardener!</span></div>
+      <div class="right-stack">
+        <section class="card quest-card"><div class="card-heading"><span class="card-icon quest-icon">✦</span><div><b>Daily delights</b><small>Little goals, lovely rewards</small></div><span class="dots">···</span></div><div class="quest-row"><span class="quest-check">✓</span><span><b>Plant 3 seeds</b><small id="plant-progress">0 / 3 planted</small></span><span class="reward">+30 <i>◉</i></span></div><div class="progress-track"><i id="quest-progress"></i></div><div class="quest-row"><span class="quest-bullet">○</span><span><b>Harvest a crop</b><small>Any crop will do!</small></span><span class="reward">+20 <i>◉</i></span></div></section>
+        <section class="card weather-card"><div class="weather-art">☀️</div><div><small>RIGHT NOW</small><b>Perfect growing weather</b><span>Growth speed <strong>+10%</strong></span></div><span class="weather-arrow">↗</span></section>
+      </div>
+      <div class="location-tag"><span class="pin">⌖</span><span><b>Sunflower Meadow</b><small>YOUR PLOT · 5 × 5</small></span></div>
+      <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>to wander</span><b>·</b><span>Click a garden bed to tend</span></div>
+      <div class="bottom-bar">
+        <div class="tool-label"><span>QUICK TOOLS</span><small>Choose a seed to plant</small></div>
+        <div class="seed-slots" id="seed-slots"></div>
+        <button class="tool-button" id="watering-button"><span>💧</span><b>Water</b><small>Ready</small></button>
+        <button class="tool-button" id="shovel-button"><span>🪏</span><b>Harvest</b><small>Pick crops</small></button>
+        <button class="inventory-button" id="inventory-button">🎒 <span>Bag</span><b id="bag-count">0</b></button>
+      </div>
+    </section>
+    <div class="interaction-tip" id="interaction-tip"><span>👆</span> Click a plot to plant</div>
+  </main>
+  <div id="modal-root"></div>
+  <div class="mobile-controls"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
