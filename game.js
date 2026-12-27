@@ -30,9 +30,16 @@
     {name:'Professor Hoot',emoji:'🦉',rarity:'Mythical',cost:3500,boost:'Doubles coins from every harvest!'}
   ];
   const gear = [
-    {name:'Little Drippy Can',emoji:'🪣',cost:45,desc:'Water a crop instantly · +25% growth'},
+    {name:'Little Drippy Can',emoji:'🪣',cost:45,desc:'Water one crop · 25% faster growth'},
     {name:'Sprinkle Buddy',emoji:'🚿',cost:160,desc:'All crops grow 20% faster'},
-    {name:'Super Soil',emoji:'💩',cost:75,desc:'Fertilize a plot · +20% value'},
+    {name:'Super Soil',emoji:'💩',cost:75,desc:'Fertilize new crops · +20% harvest value'},
+    {name:'Watering Can',emoji:'🚿',cost:180,desc:'Tier 2 can · water one crop 40% faster'},
+    {name:'Golden Watering Can',emoji:'🌟',cost:500,desc:'Tier 3 can · water one crop 60% faster'},
+    {name:'Compost Mix',emoji:'🍂',cost:220,desc:'Tier 2 fertiliser · +35% value and 5% faster'},
+    {name:'Star Bloom Fertiliser',emoji:'✨',cost:650,desc:'Tier 3 fertiliser · +60% value and 10% faster'},
+    {name:'Copper Sprinkler',emoji:'🪴',cost:300,desc:'Automatically waters each crop · 20% faster'},
+    {name:'Silver Sprinkler',emoji:'💦',cost:750,desc:'Tier 2 sprinkler · automatically waters 30% faster'},
+    {name:'Rainbow Sprinkler',emoji:'🌈',cost:1800,desc:'Tier 3 sprinkler · automatically waters 45% faster'},
     {name:'Golden Trowel',emoji:'🪏',cost:240,desc:'Find more rare mutations'},
     {name:'Garden expansion',emoji:'🗺️',cost:950,desc:'Unlock 12 extra growing plots'}
   ];
@@ -42,6 +49,13 @@
   const canvas=document.getElementById('gardenCanvas'),ctx=canvas.getContext('2d');
   let width=0,height=0,scale=1,hovered=-1,selectedShop='seeds',selectedTool=null,anim=0,busSeconds=168;
   const toastStack=document.getElementById('toastStack'),modalBackdrop=document.getElementById('modalBackdrop'),modal=document.getElementById('modal');
+  let audioCtx=null,ambientNodes=[],ambientMuted=true,ambientTimer=null;
+  function ensureAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+  function tone(freq,duration=.12,volume=.025,type='sine',delay=0){const ac=ensureAudio();if(!ac||ambientMuted)return;const osc=ac.createOscillator(),gain=ac.createGain(),now=ac.currentTime+delay;osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+duration+.03)}
+  function playEffect(kind){if(ambientMuted)return;if(kind==='plant')tone(392,.16,.032,'sine');if(kind==='harvest'){tone(523,.12,.028,'triangle');tone(659,.14,.025,'triangle',.08);tone(784,.18,.022,'triangle',.16)}if(kind==='coin'){tone(880,.07,.018,'triangle');tone(1175,.09,.012,'triangle',.05)}if(kind==='weather')tone(state.weather.tier>=25?220:330,.55,.018,'sine')}
+  function stopAmbient(){ambientNodes.forEach(n=>{try{n.osc.stop();n.osc.disconnect();n.gain.disconnect()}catch(_){} });ambientNodes=[];clearInterval(ambientTimer);ambientTimer=null}
+  function startAmbient(){const ac=ensureAudio();if(!ac||ambientMuted)return;stopAmbient();const master=ac.createGain();master.gain.value=.012;master.connect(ac.destination);const freqs=[130.81,196,261.63,329.63];freqs.forEach((freq,i)=>{const osc=ac.createOscillator(),gain=ac.createGain(),lfo=ac.createOscillator(),lfoGain=ac.createGain();osc.type=i%2?'triangle':'sine';osc.frequency.value=freq;gain.gain.value=.32/(i+1);lfo.frequency.value=.025+i*.008;lfoGain.gain.value=.003;lfo.connect(lfoGain);lfoGain.connect(osc.frequency);osc.connect(gain);gain.connect(master);osc.start();lfo.start();ambientNodes.push({osc,gain,lfo,lfoGain,master});});let step=0;ambientTimer=setInterval(()=>{if(ambientMuted)return;const notes=[261.63,329.63,392,493.88,392,329.63,293.66,329.63];tone(notes[step++%notes.length],1.8,.018,'sine')},4200);tone(261.63,2.4,.018,'sine')}
+  function setMuted(muted){ambientMuted=muted;try{localStorage.setItem('garden-life-muted',String(muted))}catch(_){};if(muted)stopAmbient();else{ensureAudio();startAmbient()};const button=document.getElementById('soundBtn');if(button){button.dataset.muted=String(muted);button.textContent=muted?'♪':'♫';button.setAttribute('aria-label',muted?'Turn music and sound on':'Mute music and sound');button.title=muted?'Music & sound off':'Music & sound on'} }
   function save(){localStorage.setItem('garden-life-save',JSON.stringify(state));}
   function toast(message,error=false){const el=document.createElement('div');el.className='toast'+(error?' error':'');el.textContent=message;toastStack.append(el);setTimeout(()=>el.remove(),2800)}
   const cropById=id=>crops.find(c=>c.id===id)||crops[0];
@@ -50,6 +64,14 @@
   function coins(n){state.coins=Math.max(0,Math.floor(state.coins+n));updateUI();save();}
   function canAfford(n){if(state.coins<n){toast('Not quite enough coins — harvest a few crops first!',true);return false}return true}
   function ownedPet(name){return state.pets.some(p=>p.name===name)}
+  function highestOwned(names){for(let i=names.length-1;i>=0;i--)if(state.tools.includes(names[i]))return i+1;return 0}
+  function wateringCanTier(){return Math.max(highestOwned(['Little Drippy Can','Watering Can','Golden Watering Can']),state.tools.includes('Watering Can')?2:0)}
+  function wateringFactor(){return [1,.75,.6,.4][wateringCanTier()]||1}
+  function fertiliserTier(){return Math.max(highestOwned(['Super Soil','Compost Mix','Star Bloom Fertiliser']),state.tools.includes('Super Soil')?1:0)}
+  function fertiliserValueFactor(tier){return [1,1.2,1.35,1.6][tier]||1}
+  function fertiliserGrowthFactor(tier){return [1,.95,.9,.85][tier]||1}
+  function sprinklerTier(){return highestOwned(['Copper Sprinkler','Silver Sprinkler','Rainbow Sprinkler'])}
+  function sprinklerFactor(){return [1,.8,.7,.55][sprinklerTier()]||1}
   function growthMultiplier(){let m=1;if(state.tools.includes('Sprinkle Buddy'))m*=.8;if(ownedPet('Buzz Aldrin'))m*=.9;if(state.workers.length)m*=Math.max(.52,1-state.workers.length*.12);return m}
   function rarityColor(r){return ({Common:'#7c9b79',Uncommon:'#63a3a0',Rare:'#9377bc',Epic:'#dd8c55',Legendary:'#d0a638',Mythical:'#db74a9'})[r]||'#7c9b79'}
   function currentCrops(){return state.crops.filter(c=>c&&c.id&&cropById(c.id))}
@@ -69,6 +91,8 @@
     do{next=weatherTypes[Math.floor(Math.random()*weatherTypes.length)]}while(next.name===state.weather.name&&weatherTypes.length>1);
     state.weather={...next,nextAt:Date.now()+30000};
     currentCrops().filter(c=>!isReady(c)).forEach(c=>{c.weather={name:next.name,icon:next.icon,mutation:next.mutation,tier:next.tier}});
+    playEffect('weather');
+    updateWeatherVisual();
     toast(`${next.icon} ${next.name}! Crops now have ${next.tier}× weather mutations!`,next.tier>=25);
     save();updateWeatherUI();
   }
@@ -76,6 +100,8 @@
     if(!state.weather||!state.weather.nextAt||state.weather.nextAt<Date.now()-600000)state.weather={...weatherTypes[0],nextAt:Date.now()+30000};
     if(Date.now()>=state.weather.nextAt)changeWeather();
   }
+  function weatherVisualKey(){const t=state.weather.tier||1,n=String(state.weather.name||'').toLowerCase();if(n.includes('rain')||n.includes('drizzle'))return 'rain';if(n.includes('frost')||n.includes('snow'))return 'frost';if(n.includes('electric')||n.includes('breeze'))return 'electric';if(n.includes('giant')||n.includes('moon'))return 'giant';if(n.includes('meteor'))return 'meteor';if(n.includes('mythic')||n.includes('storm'))return 'mythic';if(n.includes('golden')||n.includes('ray')||n.includes('sun'))return t>1?'golden':'sunny';return 'sunny'}
+  function updateWeatherVisual(){const stage=document.getElementById('gardenStage');if(stage)stage.dataset.weather=weatherVisualKey()}
   function updateWeatherUI(){
     ensureWeather();
     const left=Math.max(0,Math.ceil((state.weather.nextAt-Date.now())/1000));
@@ -84,6 +110,7 @@
     if(name)name.textContent=state.weather.name||'Sunny & bright';
     if(detail)detail.textContent=`Next change 0:${String(left).padStart(2,'0')} · ${state.weather.tier||1}× ${state.weather.mutation||'Normal'}`;
     if(chip){chip.dataset.tier=String(state.weather.tier||1);chip.classList.toggle('weather-rare',Number(state.weather.tier||1)>=25)}
+    updateWeatherVisual();
     const headingWeather=document.querySelector('.garden-weather');
     if(headingWeather)headingWeather.textContent=`${state.weather.icon||'☀️'} ${state.weather.name}`;
   }
@@ -92,14 +119,35 @@
     if(c.weather&&Number(c.weather.tier)>1)return c.weather.mutation;
     return null;
   }
+  function cropMutationAndSize(c){
+    let mut=cropMutation(c);
+    if(!mut){let chance=.05+(state.tools.includes('Golden Trowel')?.05:0)+(ownedPet('Foxy Clementine')?.15:0)+(state.weather.tier>1?.08:0);if(Math.random()<chance)mut=['Golden','Rainbow','Frozen','Electric','Giant'][Math.floor(Math.random()*5)];}
+    if(mut&&!c.mut){c.mut=mut;c.mutationsLocked=true}
+    if(c.size){
+      const lockedSize=Number(c.size);if(Number.isFinite(lockedSize)&&lockedSize>0)mut=mut||c.mut;
+    }
+    const sizeMap={Normal:.9,Sunlit:1.08,Golden:1.12,Rainbow:1.2,Frozen:1.18,Electric:1.28,Giant:1.5,Meteor:1.85,Mythic:2.25};
+    const weatherTier=c.weather&&c.weather.tier?Number(c.weather.tier):1;
+    let size=Number(c.size)||0;
+    if(!size)size=mut?sizeMap[mut]||1:1;
+    size=Math.max(size,sizeMap[c.weather&&c.weather.mutation]||1);
+    if(weatherTier>=100)size=Math.max(size,2.25);
+    else if(weatherTier>=50)size=Math.max(size,1.85);
+    if(ownedPet('Moo-dini'))size*=1.2;
+    size=Number(size.toFixed(2));
+    c.size=size;
+    c.mut=mut||c.mut||null;
+    return {mutation:mut,size,weatherTier};
+  }
   function cropValue(c){
-    const data=cropById(c.id);let mut=cropMutation(c);const mutMap={Golden:3,Rainbow:5,Frozen:2,Electric:4,Giant:3};
-    if(!mut&&!c.mut){let chance=.05+(state.tools.includes('Golden Trowel')?.05:0)+(ownedPet('Foxy Clementine')?.15:0)+(state.weather.tier>1?.08:0);if(Math.random()<chance)mut=['Golden','Rainbow','Frozen','Electric','Giant'][Math.floor(Math.random()*5)];}
+    const data=cropById(c.id);const appearance=cropMutationAndSize(c);const mut=appearance.mutation;const mutMap={Golden:3,Rainbow:5,Frozen:2,Electric:4,Giant:3,Meteor:50,Mythic:100,Sunlit:2};
     const legacy=mutMap[mut]||1;
     const weatherTier=c.weather&&c.weather.tier?Number(c.weather.tier):Number(state.weather.tier||1);
     const mult=Math.max(legacy,weatherTier);
-    let value=Math.round(data.sell*mult*(c.fert?1.2:1)*(ownedPet('Professor Hoot')?2:1));
-    return {value,mutation:mut,weatherTier,legacyMult:legacy};
+    const fertTier=Number(c.fertTier||((c.fert)?1:0));
+    const sizeBonus=Math.max(1,appearance.size);
+    let value=Math.round(data.sell*mult*sizeBonus*fertiliserValueFactor(fertTier)*(ownedPet('Professor Hoot')?2:1));
+    return {value,mutation:mut,weatherTier,legacyMult:legacy,size:appearance.size};
   }
   function updateUI(){
     const lv=getLevel(),formattedCoins=state.coins.toLocaleString();document.getElementById('coinBalance').textContent=formattedCoins;['topCoinBalance','shopCoinBalance'].forEach(id=>{const el=document.getElementById(id);if(el&&el.textContent!==formattedCoins){el.textContent=formattedCoins;if(id==='topCoinBalance'){const wallet=document.getElementById('topWallet');if(wallet){wallet.classList.remove('coin-pop');void wallet.offsetWidth;wallet.classList.add('coin-pop')}}if(id==='shopCoinBalance'){const wallet=document.getElementById('shopWallet');if(wallet){wallet.classList.remove('shop-wallet-pop');void wallet.offsetWidth;wallet.classList.add('shop-wallet-pop')}}}});document.getElementById('levelValue').textContent=lv.level;document.getElementById('levelInline').textContent=lv.level;document.getElementById('xpValue').textContent=lv.xp;document.getElementById('xpNext').textContent=lv.next;document.getElementById('xpBar').style.width=Math.min(100,lv.xp/lv.next*100)+'%';document.getElementById('plotCount').textContent=state.plots;
@@ -123,8 +171,8 @@
   function showTrade(){openModal('Friendly seed swap','A little kindness goes a long way 🌱',`<div class="character-card"><div class="character-face">🤝</div><div><b>Trade with a garden friend</b><p>Swap one of your extra seeds for a mystery seed. Fair trades, happy gardens!</p></div></div><div class="offer-row"><div class="offer"><span>🥕</span><b>Your offer</b><small>Carrot-y Potter ×1</small><button id="offerSeed">Offer seed</button></div><div class="offer"><span>🎁</span><b>Their offer</b><small>Mystery seed pack</small><button id="acceptTrade">Accept trade</button></div></div>`);modal.querySelector('#offerSeed').onclick=()=>toast('Carrot-y Potter is ready to trade!');modal.querySelector('#acceptTrade').onclick=()=>{if(!state.seeds.carrot){toast('You need a carrot seed to trade!',true);return}state.seeds.carrot--;const eligible=crops.filter(c=>c.level<=state.level);const got=eligible[Math.floor(Math.random()*eligible.length)];state.seeds[got.id]=(state.seeds[got.id]||0)+1;toast(`Trade complete! You got ${got.emoji} ${got.name}!`);gainXP(5);save();updateUI();showFriends()}}
   function showChallenge(){openModal('🌟 Weekly garden challenge','Grow together, compete for glory!',`<div class="event-banner"><span>🏆 🌱 🥕</span><b>Sunnyvale Harvest Festival</b><p>Harvest crops, discover mutations and help your neighbors. Your personal best: ${state.harvestTotal} crops!</p></div><div class="worker-option"><span>🎯</span><div><b>Harvest 10 crops</b><small>${Math.min(state.harvestTotal,10)} / 10 · Prize: 150 coins</small></div><button id="challengeClaim" ${state.harvestTotal<10?'disabled':''}>${state.harvestTotal>=10?'Claim 150🪙':'Keep going!'}</button></div>`);const btn=modal.querySelector('#challengeClaim');if(state.harvestTotal>=10)btn.onclick=()=>{coins(150);state.harvestTotal=0;toast('🏆 Challenge complete! +150 coins!');save();closeModal()}}
   function showProfile(){openModal('Your garden journal','A little look at everything you’ve grown.',`<div class="character-card"><div class="character-face">🧑‍🌾</div><div><b>Sprout Scout · Gardener level ${state.level}</b><p>Garden keeper since today · ${state.pets.length} garden pals · ${state.workers.length} helpful workers</p></div></div><div class="offer-row"><div class="offer"><span>🧺</span><b>${state.harvestTotal}</b><small>crops harvested</small></div><div class="offer"><span>✨</span><b>${state.mutationsFound}</b><small>mutations found</small></div><div class="offer"><span>🌱</span><b>${Object.values(state.seeds).reduce((a,b)=>a+b,0)}</b><small>seeds in pouch</small></div></div><button class="modal-action" id="resetBtn" style="background:#f4ece8;color:#9b6c5c">Start a fresh garden</button>`);modal.querySelector('#resetBtn').onclick=()=>{if(confirm('Start a fresh garden? Your saved garden will be reset.')){localStorage.removeItem('garden-life-save');location.reload()}}}
-  function plant(index){if(index<0||index>=state.plots)return;const existing=currentCrops().find(c=>c.plot===index);if(existing){if(isReady(existing)){harvest(index);return}if(selectedTool==='water'||selectedTool===null){water(index,existing);return}return}if(selectedTool){toast('Choose an empty garden bed first!',true);return}const type=cropById(state.selected);if((state.seeds[type.id]||0)<1){toast(`No ${type.name} seeds left. Visit the seed shop!`,true);return}ensureWeather();state.seeds[type.id]--;const growSeconds=type.time*growthMultiplier();const crop={id:type.id,plot:index,plantedAt:Date.now(),readyAt:Date.now()+growSeconds*1000,mut:null,weather:{name:state.weather.name,icon:state.weather.icon,mutation:state.weather.mutation,tier:Number(state.weather.tier||1)},fert:false};state.crops.push(crop);gainXP(3);toast(`${type.emoji} ${type.name} planted! Pop back in ${growSeconds<60?Math.ceil(growSeconds)+' sec':Math.ceil(growSeconds/60)+' min'} 🌱`);if(state.workers.some(w=>w.startsWith('Penny')))toast('👩🏻‍🌾 Penny says: “I’ll plant the rest!”');updateUI();draw();save()}
-  function water(index,crop){if(!state.tools.includes('Little Drippy Can')&&!state.tools.includes('Watering Can')){toast('Buy a Little Drippy Can from the gear shop to water crops!',true);return}if(crop.watered){toast('This little sprout is already watered! 💧');return}crop.readyAt=Date.now()+Math.max(1000,(crop.readyAt-Date.now())*.75);crop.watered=true;state.watered++;gainXP(2);toast('💧 Splash! That crop is growing 25% faster!');save();updateUI();draw()}
+  function plant(index){if(index<0||index>=state.plots)return;const existing=currentCrops().find(c=>c.plot===index);if(existing){if(isReady(existing)){harvest(index);return}if(selectedTool==='water'||selectedTool===null){water(index,existing);return}return}if(selectedTool){toast('Choose an empty garden bed first!',true);return}const type=cropById(state.selected);if((state.seeds[type.id]||0)<1){toast(`No ${type.name} seeds left. Visit the seed shop!`,true);return}ensureWeather();state.seeds[type.id]--;const fertTier=fertiliserTier();const growSeconds=type.time*growthMultiplier()*fertiliserGrowthFactor(fertTier);const crop={id:type.id,plot:index,plantedAt:Date.now(),readyAt:Date.now()+growSeconds*1000,mut:null,weather:{name:state.weather.name,icon:state.weather.icon,mutation:state.weather.mutation,tier:Number(state.weather.tier||1)},fert:fertTier>0,fertTier};state.crops.push(crop);gainXP(3);playEffect('plant');tone(196,.09,.012,'triangle');toast(`${type.emoji} ${type.name} planted! Pop back in ${growSeconds<60?Math.ceil(growSeconds)+' sec':Math.ceil(growSeconds/60)+' min'} 🌱`);if(state.workers.some(w=>w.startsWith('Penny')))toast('👩🏻‍🌾 Penny says: “I’ll plant the rest!”');updateUI();draw();save()}
+  function water(index,crop){const hasWateringCan=wateringCanTier()>0;if(!hasWateringCan){toast('Buy a Little Drippy Can from the gear shop to water crops!',true);return}if(crop.watered){toast('This little sprout is already watered! 💧');return}const factor=wateringFactor();crop.readyAt=Date.now()+Math.max(1000,(crop.readyAt-Date.now())*factor);crop.watered=true;state.watered++;gainXP(2);const speed=Math.round((1-factor)*100);toast(`💧 Splash! That crop is growing ${speed}% faster!`);save();updateUI();draw()}
   function harvest(index){const at=state.crops.findIndex(c=>c.plot===index);if(at<0)return;const c=state.crops[at],data=cropById(c.id);if(!isReady(c)){toast(`${data.emoji} Still growing! Give it a little more time 🌱`,true);return}const payout=cropValue(c),mutation=c.mut||payout.mutation;const value=payout.value;state.crops.splice(at,1);state.harvestTotal++;if(mutation||payout.weatherTier>1){state.mutationsFound++;const label=payout.weatherTier>1?`${c.weather?.icon||state.weather.icon||'✨'} ${mutation||c.weather?.mutation||'Weather'} · ${payout.weatherTier}×`:mutation;toast(`${label} ${data.name}! Worth ${value} coins!`)}else toast(`${data.emoji} ${data.name} harvested! +${value} coins`);coins(value);gainXP(10+Math.floor(value/25));if(ownedPet('Sir Hops-a-Lot')&&Math.random()<.2){const found=crops[Math.floor(Math.random()*Math.min(crops.length,state.level+2))];state.seeds[found.id]=(state.seeds[found.id]||0)+1;toast(`🐰 Hops found an extra ${found.name} seed!`)}if(state.workers.some(w=>w.startsWith('Harvest Hank')))toast('👨🏼‍🌾 Hank’s on harvest patrol!');updateUI();draw();save()}
   function harvestAll(){const ready=currentCrops().filter(isReady);if(!ready.length){toast('Nothing ready just yet — your crops are growing! 🌱');return}let total=0,maxTier=1;ready.forEach(c=>{const ix=state.crops.indexOf(c),payout=cropValue(c);total+=payout.value;maxTier=Math.max(maxTier,payout.weatherTier);if(c.mut||payout.mutation||payout.weatherTier>1)state.mutationsFound++;state.crops.splice(ix,1);state.harvestTotal++});coins(total);gainXP(ready.length*10+Math.floor(total/25));toast(`🧺 Harvested ${ready.length} crops for ${total} coins${maxTier>1?' · up to '+maxTier+'× mutation':''}!`);updateUI();draw();save()}
 
@@ -153,7 +201,7 @@
       polygon([[p.x-tw/2,p.y],[p.x,p.y+th/2],[p.x,p.y+th/2+8],[p.x-tw/2,p.y+8]],'#9e6b4b');polygon([[p.x,p.y+th/2],[p.x+tw/2,p.y],[p.x+tw/2,p.y+8],[p.x,p.y+th/2+8]],'#a87550');polygon(top,hover?'#936b43':'#ab7950',hover?'#fffae0':'#d29a61');polygon([[p.x,p.y-th*.31],[p.x+tw*.35,p.y],[p.x,p.y+th*.32],[p.x-tw*.35,p.y]],hover?'#71533b':'#78583d');
       // Furrows
       for(let k=-1;k<=1;k++){ctx.strokeStyle='#9a7351';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x+k*tw*.12,p.y-th*.17);ctx.lineTo(p.x+k*tw*.12,p.y+th*.17);ctx.stroke()}
-      const crop=currentCrops().find(c=>c.plot===i);if(crop){const d=cropById(crop.id),ready=isReady(crop),remain=Math.max(0,(crop.readyAt-Date.now())/(d.time*1000));let stage=ready?3:remain<.3?2:remain<.68?1:0;let bounce=Math.sin(anim*2+i)*1.7;ctx.save();ctx.translate(p.x,p.y-th*.1-bounce);if(crop.mut==='Giant')ctx.scale(1.5,1.5);if(stage===0){ellipse(0,0,4,2,'#527745');ctx.strokeStyle='#588d4e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-2,-8,-1,-9);ctx.stroke();ellipse(-4,-7,4,2,'#8bc579');ellipse(3,-5,4,2,'#83b872')}else{const n=stage===1?2:stage===2?3:4;for(let j=0;j<n;j++){const angle=(j/n)*Math.PI*2,dx=Math.cos(angle)*5,dy=Math.sin(angle)*2-5;ctx.strokeStyle='#50834a';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(dx,dy);ctx.stroke();ellipse(dx,dy,3.5,2,'#80b974')}ctx.font=`${stage===1?13:stage===2?17:21}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d.emoji,0,-8)}if(crop.watered){ctx.font='9px serif';ctx.fillText('💧',8,-12)}if(ready){const badge= crop.mut?({'Golden':'✨','Rainbow':'🌈','Frozen':'❄️','Electric':'⚡','Giant':'⭐'}[crop.mut]||'✨'):'✨';ctx.font='11px serif';ctx.fillText(badge,11,-19+Math.sin(anim*4)*2)}ctx.restore()}
+      const crop=currentCrops().find(c=>c.plot===i);if(crop){const d=cropById(crop.id),ready=isReady(crop),remain=Math.max(0,(crop.readyAt-Date.now())/(d.time*1000));let stage=ready?3:remain<.3?2:remain<.68?1:0;let bounce=Math.sin(anim*2+i)*1.7;ctx.save();ctx.translate(p.x,p.y-th*.1-bounce);const appearance=cropMutationAndSize(crop);const mutationSize=Number(crop.size||appearance.size||1);ctx.scale(Math.min(2.7,mutationSize),Math.min(2.7,mutationSize));if(stage===0){ellipse(0,0,4,2,'#527745');ctx.strokeStyle='#588d4e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-2,-8,-1,-9);ctx.stroke();ellipse(-4,-7,4,2,'#8bc579');ellipse(3,-5,4,2,'#83b872')}else{const n=stage===1?2:stage===2?3:4;for(let j=0;j<n;j++){const angle=(j/n)*Math.PI*2,dx=Math.cos(angle)*5,dy=Math.sin(angle)*2-5;ctx.strokeStyle='#50834a';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(dx,dy);ctx.stroke();ellipse(dx,dy,3.5,2,'#80b974')}ctx.font=`${stage===1?13:stage===2?17:21}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';if(appearance.mutation){const glow={Sunlit:'#fff3a0',Golden:'#ffd45a',Rainbow:'#f1a7ff',Frozen:'#b9efff',Electric:'#ffe45c',Giant:'#b4e56f',Meteor:'#ff9b62',Mythic:'#d8a6ff'}[appearance.mutation];if(glow){ctx.save();ctx.globalAlpha=.38;ellipse(0,-8,9,7,glow);ctx.restore()}}ctx.fillText(d.emoji,0,-8)}if(crop.watered){ctx.font='9px serif';ctx.fillText('💧',8,-12)}if(ready){const badge= appearance.mutation?({'Sunlit':'☀️','Golden':'✨','Rainbow':'🌈','Frozen':'❄️','Electric':'⚡','Giant':'⭐','Meteor':'☄️','Mythic':'🌩️'}[appearance.mutation]||'✨'):'✨';ctx.font='11px serif';ctx.fillText(badge,11,-19+Math.sin(anim*4)*2)}ctx.restore()}
       else if(i===hovered&&!selectedTool){ctx.font='15px serif';ctx.textAlign='center';ctx.fillText(cropById(state.selected).emoji,p.x,p.y-6)}
       if(hover){ctx.strokeStyle='#fff8c7';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(...top[0]);top.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();ctx.stroke()}
     }
@@ -174,7 +222,13 @@
   document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>navAction(b.dataset.panel));
   document.getElementById('zoomIn').onclick=()=>{scale=Math.min(1.25,scale+.1);document.querySelector('.stage-controls span').textContent=Math.round(scale*100)+'%';canvas.style.transform=`scale(${scale})`;toast('A little closer 🌱')};document.getElementById('zoomOut').onclick=()=>{scale=Math.max(.8,scale-.1);document.querySelector('.stage-controls span').textContent=Math.round(scale*100)+'%';canvas.style.transform=`scale(${scale})`};document.getElementById('centerGarden').onclick=()=>{scale=1;canvas.style.transform='';document.querySelector('.stage-controls span').textContent='100%';toast('Garden centered!')};
   document.querySelector('.edit-name').onclick=()=>{const name=prompt('Give your garden a lovely name:','Sprout Scout’s Garden');if(name){document.querySelector('.garden-heading h1').innerHTML=`${name.replace(/[<>]/g,'')} <span class="edit-name" title="Rename garden">✎</span>`;document.querySelector('.garden-heading h1 .edit-name').onclick=()=>document.querySelector('.edit-name').click();toast('Garden renamed!')}};
-  let lastWorkerAt=Date.now();function tick(){const now=Date.now();ensureWeather();updateWeatherUI();if(state.workers.length&&now-lastWorkerAt>4500){lastWorkerAt=now;const empty=Array.from({length:state.plots},(_,i)=>i).find(i=>!currentCrops().some(c=>c.plot===i)),available=crops.find(c=>(state.seeds[c.id]||0)>0&&c.level<=state.level);if(empty!==undefined&&available){state.seeds[available.id]--;state.crops.push({id:available.id,plot:empty,plantedAt:now,readyAt:now+available.time*1000*growthMultiplier(),mut:null,weather:{name:state.weather.name,icon:state.weather.icon,mutation:state.weather.mutation,tier:Number(state.weather.tier||1)},fert:false});if(state.workers.some(w=>w.startsWith('Penny')))toast(`👩🏻‍🌾 Penny planted ${available.name}!`);save()}if(state.workers.some(w=>w.startsWith('Wally')))currentCrops().filter(c=>!isReady(c)&&!c.watered).forEach(c=>{c.readyAt=now+Math.max(1000,(c.readyAt-now)*.8);c.watered=true});if(state.workers.some(w=>w.startsWith('Harvest Hank')))currentCrops().filter(isReady).forEach(c=>harvest(c.plot))}busSeconds--;if(busSeconds<=0)busSeconds=180;const m=String(Math.floor(busSeconds/60)).padStart(2,'0'),s=String(busSeconds%60).padStart(2,'0');document.getElementById('busTimer').textContent=`${m}:${s}`;updateUI();draw();requestAnimationFrame(tick)}
-  document.getElementById('soundBtn').onclick=e=>{const muted=e.currentTarget.dataset.muted==='true';e.currentTarget.dataset.muted=String(!muted);e.currentTarget.textContent=muted?'♫':'♪';toast(muted?'Garden sounds on 🌷':'Garden sounds muted')};
+  let lastWorkerAt=Date.now(),lastBusTick=Date.now();function tick(){const now=Date.now();ensureWeather();updateWeatherUI();if((state.workers.length||sprinklerTier()>0)&&now-lastWorkerAt>4500){lastWorkerAt=now;const empty=Array.from({length:state.plots},(_,i)=>i).find(i=>!currentCrops().some(c=>c.plot===i)),available=crops.find(c=>(state.seeds[c.id]||0)>0&&c.level<=state.level);if(empty!==undefined&&available&&state.workers.some(w=>w.startsWith('Penny'))){state.seeds[available.id]--;const fertTier=fertiliserTier();const growSeconds=available.time*growthMultiplier()*fertiliserGrowthFactor(fertTier);state.crops.push({id:available.id,plot:empty,plantedAt:now,readyAt:now+growSeconds*1000,mut:null,weather:{name:state.weather.name,icon:state.weather.icon,mutation:state.weather.mutation,tier:Number(state.weather.tier||1)},fert:fertTier>0,fertTier});toast(`👩🏻‍🌾 Penny planted ${available.name}!`);save()}if(state.workers.some(w=>w.startsWith('Wally')))currentCrops().filter(c=>!isReady(c)&&!c.watered).forEach(c=>{const factor=Math.min(wateringCanTier()>0?wateringFactor():.8,sprinklerTier()>0?sprinklerFactor():1);c.readyAt=now+Math.max(1000,(c.readyAt-now)*factor);c.watered=true});if(sprinklerTier()>0)currentCrops().filter(c=>!isReady(c)&&!c.watered).forEach(c=>{const factor=sprinklerFactor();c.readyAt=now+Math.max(1000,(c.readyAt-now)*factor);c.watered=true});if(state.workers.some(w=>w.startsWith('Harvest Hank')))currentCrops().filter(isReady).forEach(c=>harvest(c.plot))}if(now-lastBusTick>=1000){const elapsed=Math.floor((now-lastBusTick)/1000);busSeconds-=elapsed;lastBusTick+=elapsed*1000;if(busSeconds<=0)busSeconds=180}const m=String(Math.floor(busSeconds/60)).padStart(2,'0'),s=String(busSeconds%60).padStart(2,'0');document.getElementById('busTimer').textContent=`${m}:${s}`;updateUI();draw();requestAnimationFrame(tick)}
+  const storedMute=(()=>{try{return localStorage.getItem('garden-life-muted')}catch(_){return null}})();
+  ambientMuted=storedMute!==null?storedMute==='true':true;
+  const soundBtn=document.getElementById('soundBtn');
+  if(soundBtn){soundBtn.dataset.muted=String(ambientMuted);soundBtn.textContent=ambientMuted?'♪':'♫';soundBtn.setAttribute('aria-label',ambientMuted?'Turn music and sound on':'Mute music and sound');soundBtn.title=ambientMuted?'Music & sound off':'Music & sound on'}
+  soundBtn.onclick=()=>{setMuted(!ambientMuted);toast(ambientMuted?'Garden music & sounds muted 🔇':'Relaxing garden music on 🌿')};
+  const activateAudio=()=>{if(!ambientMuted&&audioCtx&&audioCtx.state==='suspended')ensureAudio();document.removeEventListener('pointerdown',activateAudio);document.removeEventListener('keydown',activateAudio)};
+  document.addEventListener('pointerdown',activateAudio,{once:true});document.addEventListener('keydown',activateAudio,{once:true});
   window.addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});resize();updateUI();tick();
 })();
