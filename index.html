@@ -41,7 +41,7 @@
           <canvas id="gardenCanvas" aria-label="Your interactive garden. Select a seed then click a garden bed to plant it."></canvas>
           <div class="stage-hint" id="stageHint"><span>👆</span> Pick a seed below, then tap an empty plot to plant!</div>
           <div class="stage-controls"><button id="zoomOut" aria-label="Zoom out">−</button><span>100%</span><button id="zoomIn" aria-label="Zoom in">+</button><span class="control-divider"></span><button id="centerGarden" aria-label="Center garden">⌖</button></div>
-          <div class="weather-chip"><span>🌤️</span><div><b>Sunny & bright</b><small>Great for growing!</small></div></div>
+          <div class="weather-chip" id="weatherChip"><span id="weatherIcon">🌤️</span><div><b id="weatherName">Sunny & bright</b><small id="weatherDetail">Next change 0:30 · Normal</small></div></div>
           <div class="stage-edge"></div>
         </div>
         <div class="garden-bottom"><div class="garden-stats"><div class="stat-item"><span class="stat-icon green">🌿</span><div><small>GROWING NOW</small><b id="growingCount">0 crops</b></div></div><span class="stat-sep"></span><div class="stat-item"><span class="stat-icon yellow">✨</span><div><small>READY TO HARVEST</small><b id="readyCount">0 crops</b></div></div><span class="stat-sep"></span><div class="stat-item"><span class="stat-icon pink">💧</span><div><small>GARDEN MOOD</small><b>Super happy!</b></div></div></div><button class="harvest-all" id="harvestAll"><span>🧺</span> Harvest all <b id="harvestBadge">0</b></button></div>
