@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f6eb" />
+  <title>Garden Life — Grow & Thrive</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Garden Life home"><span class="brand-mark">🌱</span><span><b>garden life</b><small>GROW & THRIVE</small></span></a>
+      <div class="top-center"><div class="world-pill"><span class="live-dot"></span><span>Sunnyvale Meadows</span><span class="world-divider"></span><span>☀️ 72°</span></div></div>
+      <div class="top-actions"><button class="icon-btn" id="soundBtn" aria-label="Toggle sound">♫</button><button class="avatar-button" id="profileBtn"><span class="avatar">🧑‍🌾</span><span class="profile-name">Sprout Scout</span><span class="chevron">⌄</span></button></div>
+    </header>
+    <main class="game-layout">
+      <aside class="left-rail">
+        <div class="rail-nav" aria-label="Game navigation">
+          <button class="nav-item active" data-panel="garden"><span>🏡</span><b>My garden</b></button>
+          <button class="nav-item" data-panel="pets"><span>🐾</span><b>Pet pals</b><i class="nav-dot"></i></button>
+          <button class="nav-item" data-panel="workers"><span>🚌</span><b>Workers</b></button>
+          <button class="nav-item" data-panel="decorate"><span>🪴</span><b>Decorate</b></button>
+          <button class="nav-item" data-panel="friends"><span>🫶</span><b>Friends</b></button>
+        </div>
+        <div class="season-card"><div class="season-icon">🌼</div><div class="season-copy"><b>Spring bloom</b><small>Season 04 · 12 days left</small></div><div class="season-progress"><span></span></div><small class="season-reward">3 / 10 garden tasks</small><button class="text-link" id="eventBtn">View event <span>→</span></button></div>
+        <div class="daily-card"><div class="daily-head"><span>DAILY GARDEN GOALS</span><span class="daily-reset">12h 08m</span></div><div class="goal"><span class="goal-check done">✓</span><span>Harvest 3 crops</span><b>+25</b></div><div class="goal"><span class="goal-check"></span><span>Water your garden</span><b>+15</b></div><div class="goal"><span class="goal-check"></span><span>Find a new friend</span><b>+30</b></div></div>
+        <div class="tip-card"><span class="tip-sparkle">✦</span><div><small>GARDEN TIP</small><p>Keep your crops watered to help them grow <b>25% faster!</b></p></div></div>
+        <div class="sidebar-footer"><span class="online-dot"></span> 1,248 gardeners online</div>
+      </aside>
+      <section class="play-area">
+        <div class="garden-heading"><div><div class="eyebrow"><span>YOUR LITTLE CORNER OF PARADISE</span><span class="heading-line"></span></div><h1>Sprout Scout’s Garden <span class="edit-name" title="Rename garden">✎</span></h1><p>Level <b id="levelInline">1</b> gardener <span class="middot">·</span> <span id="plotCount">30</span> plots <span class="middot">·</span> <span class="garden-weather">☀️ Perfect growing weather</span></p></div><button class="visit-btn" id="visitBtn"><span>🧭</span> Visit a garden</button></div>
+        <div class="garden-stage">
+          <div class="stage-sky"></div><div class="stage-cloud cloud-a">☁️</div><div class="stage-cloud cloud-b">☁️</div><div class="stage-sun">☀️</div>
+          <div class="stage-location"><span>📍</span> MEADOW LANE <i></i> PRIVATE PLOT</div>
+          <div class="garden-badge"><span class="badge-avatar">🧑‍🌾</span><span><b>YOUR GARDEN</b><small>Looking lovely today!</small></span><span class="badge-heart">♡</span></div>
+          <canvas id="gardenCanvas" aria-label="Your interactive garden. Select a seed then click a garden bed to plant it."></canvas>
+          <div class="stage-hint" id="stageHint"><span>👆</span> Pick a seed below, then tap an empty plot to plant!</div>
+          <div class="stage-controls"><button id="zoomOut" aria-label="Zoom out">−</button><span>100%</span><button id="zoomIn" aria-label="Zoom in">+</button><span class="control-divider"></span><button id="centerGarden" aria-label="Center garden">⌖</button></div>
+          <div class="weather-chip"><span>🌤️</span><div><b>Sunny & bright</b><small>Great for growing!</small></div></div>
+          <div class="stage-edge"></div>
+        </div>
+        <div class="garden-bottom"><div class="garden-stats"><div class="stat-item"><span class="stat-icon green">🌿</span><div><small>GROWING NOW</small><b id="growingCount">0 crops</b></div></div><span class="stat-sep"></span><div class="stat-item"><span class="stat-icon yellow">✨</span><div><small>READY TO HARVEST</small><b id="readyCount">0 crops</b></div></div><span class="stat-sep"></span><div class="stat-item"><span class="stat-icon pink">💧</span><div><small>GARDEN MOOD</small><b>Super happy!</b></div></div></div><button class="harvest-all" id="harvestAll"><span>🧺</span> Harvest all <b id="harvestBadge">0</b></button></div>
+        <div class="seed-tray"><div class="tray-top"><div><h2>Your seed pouch <span id="seedCountLabel">6 seeds</span></h2><p>Choose a seed to plant in your garden</p></div><button class="see-all" id="openShop">Seed shop <span>↗</span></button></div><div class="seed-list" id="seedList"></div></div>
+      </section>
+      <aside class="right-rail">
+        <div class="wallet-card"><div class="wallet-top"><span>YOUR WALLET</span><button id="walletMore" aria-label="Wallet details">···</button></div><div class="coin-balance"><span>🪙</span><b id="coinBalance">250</b><button class="plus-coins" id="earnCoins" title="Daily bonus">+</button></div><div class="wallet-foot"><span class="wallet-level">🌱 Gardener level <b id="levelValue">1</b></span><span class="level-xp"><i id="xpBar"></i></span><small><span id="xpValue">0</span> / <span id="xpNext">100</span> XP</small></div></div>
+        <div class="shop-head"><div><span class="eyebrow-small">THE GOOD STUFF</span><h2>Garden centre</h2></div><button class="shop-bag" id="shopCart">🛍️</button></div>
+        <div class="shop-tabs"><button class="shop-tab active" data-shop="seeds">Seeds</button><button class="shop-tab" data-shop="gear">Gear</button><button class="shop-tab" data-shop="pets">Pets</button></div>
+        <div class="shop-content" id="shopContent"></div>
+        <button class="all-items-btn" id="allItems">Browse all seeds <span>→</span></button>
+        <div class="harold-card"><div class="harold-avatar">🧔🏻</div><div class="harold-label"><span class="tiny-online"></span> JUST ARRIVED</div><h3>Harold’s Pet Shop</h3><p>Freshly caught little pals are waiting to meet you!</p><div class="harold-bottom"><div class="pet-previews"><span>🐝</span><span>🐰</span><span>🦊</span></div><button id="haroldBtn">Meet Harold <span>→</span></button></div></div>
+        <div class="bus-card"><span class="bus-emoji">🚌</span><div><b>Worker bus stop</b><small>Next bus in <span id="busTimer">02:48</span></small></div><button id="busBtn">›</button></div>
+      </aside>
+    </main>
+    <nav class="mobile-nav"><button class="active" data-panel="garden"><span>🏡</span>Garden</button><button data-panel="pets"><span>🐾</span>Pets</button><button data-panel="workers"><span>🚌</span>Workers</button><button data-panel="decorate"><span>🪴</span>Decorate</button></nav>
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div><div class="modal-backdrop" id="modalBackdrop"><section class="modal" id="modal" role="dialog" aria-modal="true"></section></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
