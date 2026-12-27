@@ -34,8 +34,8 @@
       </aside>
       <section class="play-area">
         <div class="garden-heading"><div><div class="eyebrow"><span>YOUR LITTLE CORNER OF PARADISE</span><span class="heading-line"></span></div><h1>Sprout Scout’s Garden <span class="edit-name" title="Rename garden">✎</span></h1><p>Level <b id="levelInline">1</b> gardener <span class="middot">·</span> <span id="plotCount">30</span> plots <span class="middot">·</span> <span class="garden-weather">☀️ Perfect growing weather</span></p></div><button class="visit-btn" id="visitBtn"><span>🧭</span> Visit a garden</button></div>
-        <div class="garden-stage">
-          <div class="stage-sky"></div><div class="stage-cloud cloud-a">☁️</div><div class="stage-cloud cloud-b">☁️</div><div class="stage-sun">☀️</div>
+        <div class="garden-stage" id="gardenStage">
+          <div class="stage-sky"></div><div class="stage-cloud cloud-a">☁️</div><div class="stage-cloud cloud-b">☁️</div><div class="stage-sun">☀️</div><div class="weather-fx" id="weatherFx" aria-hidden="true"></div>
           <div class="stage-location"><span>📍</span> MEADOW LANE <i></i> PRIVATE PLOT</div>
           <div class="garden-badge"><span class="badge-avatar">🧑‍🌾</span><span><b>YOUR GARDEN</b><small>Looking lovely today!</small></span><span class="badge-heart">♡</span></div>
           <canvas id="gardenCanvas" aria-label="Your interactive garden. Select a seed then click a garden bed to plant it."></canvas>
