@@ -260,13 +260,32 @@
   function getGeometry(){const cols=Math.min(state.plots<=30?6:7,7),rows=Math.ceil(state.plots/cols);const tw=Math.min(49,(width-28)/(cols+rows*.52));const th=tw*.48;const totalW=(cols+rows)*tw/2;const x0=width/2, y0=height*.39;return {cols,rows,tw,th,x0,y0,totalW}}
   function tilePos(i,g){const col=i%g.cols,row=Math.floor(i/g.cols);return {x:g.x0+(col-row)*g.tw/2,y:g.y0+(col+row)*g.th/2,col,row}}
   function draw(){if(!ctx||!width)return;anim+=.018;ctx.clearRect(0,0,width,height);const g=getGeometry();
-    // Soft distant rolling hills
-    ctx.fillStyle='#b6d895';ctx.beginPath();ctx.moveTo(0,height*.45);ctx.bezierCurveTo(width*.18,height*.25,width*.28,height*.44,width*.43,height*.36);ctx.bezierCurveTo(width*.64,height*.22,width*.75,height*.44,width,height*.31);ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.fill();ctx.fillStyle='#a2cb80';ctx.beginPath();ctx.moveTo(0,height*.57);ctx.bezierCurveTo(width*.26,height*.37,width*.41,height*.58,width*.63,height*.43);ctx.bezierCurveTo(width*.81,height*.36,width*.87,height*.55,width,height*.45);ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.fill();
-    // Back garden leafy silhouettes, tiny flowers and path
-    drawTree(width*.12,height*.52,.85);drawTree(width*.86,height*.46,.8);drawTree(width*.91,height*.55,.64);drawHouse(width*.78,height*.51,.62);
+    // Sunny farm sky and layered working-field landscape
+    const sky=ctx.createLinearGradient(0,0,0,height*.68);sky.addColorStop(0,'#bfe4ef');sky.addColorStop(.72,'#edf3d2');sky.addColorStop(1,'#d9dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,width,height*.68);
+    // Warm sun and soft clouds
+    ellipse(width*.82,height*.13,18,18,'#ffe58a');ellipse(width*.82,height*.13,11,11,'#fff1a8');
+    ellipse(width*.17,height*.15,27,7,'#ffffffcf');ellipse(width*.13,height*.145,14,10,'#ffffffe0');ellipse(width*.21,height*.14,17,9,'#ffffffe0');
+    ellipse(width*.56,height*.1,22,6,'#ffffffb8');ellipse(width*.53,height*.095,12,8,'#ffffffcf');ellipse(width*.59,height*.095,14,7,'#ffffffcf');
+    // Distant rolling fields
+    ctx.fillStyle='#8ebd78';ctx.beginPath();ctx.moveTo(0,height*.43);ctx.bezierCurveTo(width*.15,height*.29,width*.29,height*.44,width*.43,height*.34);ctx.bezierCurveTo(width*.61,height*.22,width*.78,height*.42,width,height*.29);ctx.lineTo(width,height*.66);ctx.lineTo(0,height*.66);ctx.fill();
+    ctx.fillStyle='#6da05f';ctx.beginPath();ctx.moveTo(0,height*.52);ctx.bezierCurveTo(width*.19,height*.39,width*.38,height*.54,width*.55,height*.43);ctx.bezierCurveTo(width*.73,height*.34,width*.84,height*.48,width,height*.39);ctx.lineTo(width,height*.7);ctx.lineTo(0,height*.7);ctx.fill();
+    // Strip-cropped fields in the distance
+    ctx.save();ctx.beginPath();ctx.moveTo(0,height*.46);ctx.lineTo(width,height*.35);ctx.lineTo(width,height*.66);ctx.lineTo(0,height*.66);ctx.closePath();ctx.clip();
+    for(let i=-2;i<10;i++){const y=height*(.46+i*.025);ctx.strokeStyle=i%3===0?'#d9c56f':'#aaca73';ctx.lineWidth=height*.018;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(width*.35,y-height*.035,width*.65,y+height*.02,width,y-height*.025);ctx.stroke()}ctx.restore();
+    // Farm buildings, windmill, and trees
+    ctx.fillStyle='#547c4a';ctx.beginPath();ctx.moveTo(0,height*.49);ctx.bezierCurveTo(width*.1,height*.43,width*.18,height*.52,width*.28,height*.48);ctx.lineTo(width*.28,height*.58);ctx.lineTo(0,height*.58);ctx.fill();
+    drawHouse(width*.78,height*.48,.56);drawTree(width*.12,height*.51,.78);drawTree(width*.91,height*.49,.7);drawTree(width*.94,height*.58,.58);
+    // Red barn and silver silo
+    ctx.save();ctx.translate(width*.67,height*.43);ctx.scale(.72,.72);polygon([[-38,-6],[0,-34],[38,-6],[38,24],[-38,24]],'#c7684f','#8f4c3c');polygon([[-44,-7],[0,-42],[44,-7],[36,-2],[0,-31],[-36,-2]],'#a84f3d','#7e3f34');polygon([[-10,24],[-10,5],[0,-3],[10,5],[10,24]],'#f2d9af','#8a5e43');ellipse(0,3,8,11,'#70513e');ctx.restore();
+    ctx.save();ctx.translate(width*.71,height*.39);ellipse(0,18,15,5,'#73877566');roundedRect(-10,-15,20,33,7,'#aebbb1','#7d9082');polygon([[-12,-14],[0,-25],[12,-14]],'#bec6bc','#7d9082');ctx.restore();
     for(let i=0;i<13;i++){const x=(i*73+41)%Math.max(width,1),y=height*.46+((i*31)%75);if(x>width*.24&&x<width*.75)continue;ellipse(x,y,2,2,i%2?'#fff5c4':'#f7dfb5')}
-    // A gentle garden path peeks around the vegetable patch.
-    const cx=g.x0,cy=g.y0;polygon([[cx-g.totalW*.31,cy+g.rows*g.th*.55],[cx-g.totalW*.13,cy+g.rows*g.th*.55],[cx+g.totalW*.52,cy+g.rows*g.th*.55+18],[cx+g.totalW*.43,cy+g.rows*g.th*.55+26]],'#e7d9ae');
+    // Workable dirt lane and broad pasture ground around the vegetable patch
+    const cx=g.x0,cy=g.y0;
+    polygon([[cx-g.totalW*.48,height*.62],[cx-g.totalW*.12,height*.62],[cx-g.totalW*.02,height],[cx-g.totalW*.58,height]],'#d2be88');
+    polygon([[cx-g.totalW*.38,height*.63],[cx-g.totalW*.17,height*.63],[cx-g.totalW*.09,height],[cx-g.totalW*.46,height]],'#bcaa78');
+    // Tire ruts and scattered gravel
+    ctx.strokeStyle='#a79a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-g.totalW*.34,height*.67);ctx.quadraticCurveTo(cx-g.totalW*.29,height*.79,cx-g.totalW*.38,height*.98);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-g.totalW*.22,height*.66);ctx.quadraticCurveTo(cx-g.totalW*.17,height*.79,cx-g.totalW*.25,height*.98);ctx.stroke();
+    for(let i=0;i<24;i++){const x=(i*67+31)%width,y=height*(.64+(i*23%30)/100);ellipse(x,y,1.2,0.8,i%3?'#9b925f':'#c3b98c')}
     // drop shadow under the whole tilled patch
     ellipse(cx+2,cy+g.rows*g.th/2+12,g.totalW*.55,g.rows*g.th*.82,'#547b4b30');
     // Furthest tiles first for crisp isometric overlap
@@ -278,8 +297,15 @@
       else if(i===hovered&&!selectedTool){ctx.font='15px serif';ctx.textAlign='center';ctx.fillText(cropById(state.selected).emoji,p.x,p.y-6)}
       if(hover){ctx.strokeStyle='#fff8c7';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(...top[0]);top.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();ctx.stroke()}
     }
-    // Border garden fence
+    // Wide wooden farm fences around the whole field
+    drawFence(Math.max(8,cx-g.totalW*.62),cy+g.rows*g.th*.38,Math.max(8,cx-g.totalW*.25),cy+g.rows*g.th*.68);
+    drawFence(Math.min(width-8,cx+g.totalW*.25),cy+g.rows*g.th*.68,Math.min(width-8,cx+g.totalW*.62),cy+g.rows*g.th*.38);
     if(state.decor.includes('Picket fence')){drawFence(cx-g.totalW*.42,cy+g.rows*g.th*.04,cx-g.totalW*.08,cy-g.rows*g.th*.28);drawFence(cx+g.totalW*.08,cy-g.rows*g.th*.28,cx+g.totalW*.42,cy+g.rows*g.th*.04)}
+    // Foreground hay bales, watering trough, and a working tractor
+    ctx.save();ctx.translate(width*.88,height*.78);roundedRect(-18,-11,36,13,3,'#d9ae52','#b78b39');roundedRect(-14,-8,28,7,2,'#edc95f');ctx.restore();
+    ctx.save();ctx.translate(width*.91,height*.82);roundedRect(-18,-11,36,13,3,'#d9ae52','#b78b39');roundedRect(-14,-8,28,7,2,'#edc95f');ctx.restore();
+    ctx.save();ctx.translate(width*.09,height*.78);roundedRect(-12,-7,24,14,5,'#b9cfd1','#7d9a9b');ctx.restore();
+    ctx.save();ctx.translate(width*.17,height*.79);ellipse(-10,7,8,8,'#4a4a43');ellipse(12,8,6,6,'#4a4a43');roundedRect(-14,-9,20,16,4,'#67a36d','#47764d');polygon([[4,-8],[15,-8],[20,4],[4,4]],'#7fae72');roundedRect(5,-15,8,8,2,'#bce0de','#6f9692');ctx.restore();
     // Decorations, animated butterflies, happy bird
     if(state.decor.includes('Pond & duck')){ellipse(width*.12,height*.77,23,11,'#7fc6bf');ellipse(width*.12,height*.77,17,7,'#a6ddd2');ctx.font='13px serif';ctx.fillText('🦆',width*.12,height*.76)}if(state.decor.includes('Garden gnome')){ctx.font='20px serif';ctx.fillText('🧙',width*.89,height*.77)}if(state.decor.includes('Cozy treehouse')){ctx.font='23px serif';ctx.fillText('🛖',width*.15,height*.55)}if(state.pets.length){const pet=state.pets[0];ctx.font='19px serif';ctx.textAlign='center';ctx.fillText(pet.emoji,width*.16,height*.69+Math.sin(anim*2)*2)}
     if(state.decor.includes('Tulip patch')){ctx.font='13px serif';ctx.fillText('🌷 🌷',width*.85,height*.74)}
