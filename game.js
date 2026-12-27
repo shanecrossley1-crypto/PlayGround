@@ -39,31 +39,7 @@ for(let r=0;r<5;r++)for(let c=0;c<5;c++){
  for(let j=-1;j<=1;j++)box(tileRoot,x+j*.29,.198,z,.025,.018,1.06,mat('#a47a50'),.01);
  plotTiles.push({mesh:tile,x,z,crop:null,watered:0});
 }
-// little garden border and pickets
-for(let i=0;i<6;i++){
- const a=-3.92+i*1.56;
- for(const [x,z] of [[a,-4.06],[a,4.06]]){cylinder(scene,x,.39,z,.07,.06,.55,materials.cream,8);box(scene,x,.56,z,.12,.1,.12,materials.leaf2,.035)}
- for(const [x,z] of [[-4.06,a],[4.06,a]]){cylinder(scene,x,.39,z,.07,.06,.55,materials.cream,8);box(scene,x,.56,z,.12,.1,.12,materials.leaf2,.035)}
-}
-for(let i=0;i<5;i++){const v=-3.25+i*1.62;box(scene,v,.34,-4.06,.055,.06,1.5,materials.cream,.02);box(scene,v,.34,4.06,.055,.06,1.5,materials.cream,.02);box(scene,-4.06,.34,v,1.5,.06,.055,materials.cream,.02);box(scene,4.06,.34,v,1.5,.06,.055,materials.cream,.02)}
-// flower clusters and trees
-function makeFlower(x,z){const g=group(scene,x,0,z);cylinder(g,0,.22,0,.025,.035,.44,materials.leaf,7);sphere(g,0,.46,0,.11,materials.gold,.65,.55,.65);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;sphere(g,Math.cos(a)*.12,.46+Math.sin(a)*.045,Math.sin(a)*.12,.08,materials.pink,.8,.8,.8)}}
-for(let i=0;i<48;i++){const x=(Math.random()-.5)*28,z=(Math.random()-.5)*22;if(Math.abs(x)<5&&Math.abs(z)<5)continue;if(z>4&&Math.abs(x)<6)continue;makeFlower(x,z)}
-function makeTree(x,z,s=1){const g=group(scene,x,0,z);cylinder(g,0,.85*s,0,.25*s,.33*s,1.7*s,mat('#8b6843'),10);sphere(g,0,2.15*s,0,1.08*s,materials.leaf,1,1.05,.9);sphere(g,-.65*s,1.95*s,.05,.68*s,materials.leaf2,1,1,.95);sphere(g,.63*s,2*s,.03,.67*s,mat('#5b9d56'),1,1,.9);g.traverse(o=>{if(o.isMesh)o.castShadow=true})}
-[[-10,-5,1.3],[11,-8,1.5],[-12,6,1.35],[12,5,1.35],[-8,12,1.2],[8,13,1.2]].forEach(v=>makeTree(...v));
-// market huts
-function makeHut(x,z,roofColor,sign,stall=false){const g=group(scene,x,0,z);box(g,0,.8,0,3,.12,2,materials.wood,.06);for(const sx of [-1.3,1.3])for(const sz of [-.75,.75])box(g,sx,1.48,sz,.13,1.35,.13,materials.darkWood,.03);box(g,0,2.15,0,3.15,.18,2.15,materials.darkWood,.05);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.1,1.25,4),mat(roofColor));roof.position.set(0,2.82,0);roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);box(g,0,1.35,1.04,2.55,.46,.12,materials.cream,.06);box(g,0,2.03,1.15,1.4,.37,.08,mat('#fff4da'),.06);const canvas2=document.createElement('canvas');canvas2.width=256;canvas2.height=64;const ctx=canvas2.getContext('2d');ctx.fillStyle='#36583a';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText(sign,128,42);const texture=new THREE.CanvasTexture(canvas2);const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.33),new THREE.MeshBasicMaterial({map:texture,transparent:true}));signMesh.position.set(0,2.03,1.2);g.add(signMesh);return g}
-makeHut(-8,-4,'#e8b85a','SEED SHOP');makeHut(8,-4,'#d98866','HAROLD\'S PETS');makeHut(0,-10,'#81a9a0','MR BOBS');
-// NPCs with adorable, simple stylized bodies
-function makePerson(x,z,shirt,hat,kind='farmer'){const g=group(scene,x,0,z);const skin=mat('#f2c69b'),top=mat(shirt),pants=mat('#546c56');cylinder(g,0,.38,0,.26,.31,.68,pants);sphere(g,0,1.05,0,.34,top,1,.95,.75);sphere(g,0,1.62,0,.32,skin,1,.95,.95);sphere(g,-.115,1.66,.277,.036,mat('#263b32'));sphere(g,.115,1.66,.277,.036,mat('#263b32'));box(g,0,1.49,.3,.14,.035,.04,mat('#a65e4e'),.02);const h=cylinder(g,1.87,0,.0,.38,.38,.12,mat(hat),12);h.rotation.z=Math.PI/2; // adjust geometry cylinder is vertical: reposition below
-h.position.set(0,1.9,0);cylinder(g,0,1.79,0,.25,.25,.19,mat(hat),12);sphere(g,-.4,1.05,0,.12,top,.8,1,1);sphere(g,.4,1.05,0,.12,top,.8,1,1);return g}
-
-const player=group(scene,0,0,6.2);makePerson(0,0,'#74a85f','#eac667');
-// Make a tiny bouncing companion
-const pet=group(scene,.65,0,6.65);sphere(pet,0,.3,0,.3,mat('#e9a95b'),1,.85,1);sphere(pet,-.1,.37,.23,.045,mat('#27352b'));sphere(pet,.1,.37,.23,.045,mat('#27352b'));sphere(pet,-.13,.23,.22,.07,mat('#fff3d6'),.6,.6,.6);sphere(pet,.13,.23,.22,.07,mat('#fff3d6'),.6,.6,.6);sphere(pet,0,.06,0,.08,mat('#8b623d'),1,.6,1);
-// Decorative sign + butterflies
-function signpost(x,z,label){const g=group(scene,x,0,z);cylinder(g,0,.62,0,.065,.08,1.2,materials.wood,8);box(g,.25,1.03,0,.74,.33,.09,materials.cream,.05);const c=document.createElement('canvas');c.width=256;c.height=64;const ct=c.getContext('2d');ct.fillStyle='#567446';ct.font='bold 24px sans-serif';ct.textAlign='center';ct.fillText(label,128,42);const m=new THREE.Mesh(new THREE.PlaneGeometry(.67,.17),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(.25,1.03,.052);g.add(m)}
-signpost(-5.1,1.1,'MY GARDEN');
+// The view keeps only the central garden plot and its crops.
 // seed/crop gameplay
 const seedTypes=[
  {id:'carrot',name:'Carrot',emoji:'🥕',price:12,value:24,time:18,color:'#f28a41',leaf:'#5baf60',rarity:'Common'},
