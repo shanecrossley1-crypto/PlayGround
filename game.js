@@ -85,12 +85,12 @@
     ]
   };
   const BOBS_INTERVAL_MS=3*60*1000;
-  const defaults = {coins:250,xp:0,level:1,seeds:{carrot:6,tomato:4,corn:3},plots:30,crops:[],plantedTrees:[],treeSeeds:{},exclusivePets:[],exclusiveGear:[],exclusiveSweets:{},bobsOffers:[],bobsNextAt:0,pets:[],workers:[],workerShifts:{},tools:[],decor:[],sweets:{},workerNotifications:false,watered:0,mutationsFound:0,harvestTotal:0,selected:'carrot',zoom:1,seedVisits:0,weather:{name:'Sunny & bright',icon:'🌤️',mutation:'Normal',tier:1,nextAt:0}};
+  const defaults = {coins:250,xp:0,level:1,seeds:{carrot:6,tomato:4,corn:3},plots:30,crops:[],plantedTrees:[],treeSeeds:{},exclusivePets:[],exclusiveGear:[],exclusiveSweets:{},bobsOffers:[],bobsNextAt:0,pets:[],workers:[],workerShifts:{},tools:[],decor:[],sweets:{},workerNotifications:false,watered:0,mutationsFound:0,harvestTotal:0,selected:'carrot',zoom:1,decorPositions:{},seedVisits:0,weather:{name:'Sunny & bright',icon:'🌤️',mutation:'Normal',tier:1,nextAt:0}};
   let state;
-  try { state={...defaults,...JSON.parse(localStorage.getItem('garden-life-save')||'{}')}; state.workerNotifications=false;state.seeds={...defaults.seeds,...(state.seeds||{})};state.treeSeeds={...defaults.treeSeeds,...(state.treeSeeds||{})}; state.weather={...defaults.weather,...(state.weather||{})}; state.crops=Array.isArray(state.crops)?state.crops:[];state.plantedTrees=Array.isArray(state.plantedTrees)?state.plantedTrees:[];state.bobsOffers=Array.isArray(state.bobsOffers)?state.bobsOffers:[];state.exclusivePets=Array.isArray(state.exclusivePets)?state.exclusivePets:[];state.exclusiveGear=Array.isArray(state.exclusiveGear)?state.exclusiveGear:[];state.exclusiveSweets={...defaults.exclusiveSweets,...(state.exclusiveSweets||{})};state.pets=Array.isArray(state.pets)?state.pets:[];state.workers=Array.isArray(state.workers)?state.workers:[];state.tools=Array.isArray(state.tools)?state.tools:[];state.decor=Array.isArray(state.decor)?state.decor:[];state.sweets={...defaults.sweets,...(state.sweets||{})};state.workerShifts=state.workerShifts&&typeof state.workerShifts==='object'?state.workerShifts:{}; } catch { state={...defaults,seeds:{...defaults.seeds},treeSeeds:{},weather:{...defaults.weather},crops:[],plantedTrees:[],bobsOffers:[],exclusivePets:[],exclusiveGear:[],exclusiveSweets:{},pets:[],workers:[],workerShifts:{},tools:[],decor:[],sweets:{}}; }
+  try { state={...defaults,...JSON.parse(localStorage.getItem('garden-life-save')||'{}')}; state.workerNotifications=false;state.seeds={...defaults.seeds,...(state.seeds||{})};state.treeSeeds={...defaults.treeSeeds,...(state.treeSeeds||{})}; state.weather={...defaults.weather,...(state.weather||{})}; state.crops=Array.isArray(state.crops)?state.crops:[];state.plantedTrees=Array.isArray(state.plantedTrees)?state.plantedTrees:[];state.bobsOffers=Array.isArray(state.bobsOffers)?state.bobsOffers:[];state.exclusivePets=Array.isArray(state.exclusivePets)?state.exclusivePets:[];state.exclusiveGear=Array.isArray(state.exclusiveGear)?state.exclusiveGear:[];state.exclusiveSweets={...defaults.exclusiveSweets,...(state.exclusiveSweets||{})};state.pets=Array.isArray(state.pets)?state.pets:[];state.workers=Array.isArray(state.workers)?state.workers:[];state.tools=Array.isArray(state.tools)?state.tools:[];state.decor=Array.isArray(state.decor)?state.decor:[];state.decorPositions=state.decorPositions&&typeof state.decorPositions==='object'?state.decorPositions:{};state.sweets={...defaults.sweets,...(state.sweets||{})};state.workerShifts=state.workerShifts&&typeof state.workerShifts==='object'?state.workerShifts:{}; } catch { state={...defaults,seeds:{...defaults.seeds},treeSeeds:{},weather:{...defaults.weather},crops:[],plantedTrees:[],bobsOffers:[],exclusivePets:[],exclusiveGear:[],exclusiveSweets:{},pets:[],workers:[],workerShifts:{},tools:[],decor:[],sweets:{}}; }
   state.workers.forEach(name=>{if(!Number.isFinite(Number(state.workerShifts[name])))state.workerShifts[name]=Date.now()});
   const canvas=document.getElementById('gardenCanvas'),ctx=canvas.getContext('2d');
-  let width=0,height=0,scale=1,hovered=-1,selectedShop='seeds',selectedTool=null,anim=0,busSeconds=168;
+  let width=0,height=0,scale=1,hovered=-1,selectedShop='seeds',selectedTool=null,anim=0,busSeconds=168,decorEditMode=false,selectedDecoration=null,draggingDecoration=null,dragMoved=false;
   const STOCK_REFRESH_MS=5*60*1000;
   const SEED_REFRESH_MS=60*1000;
   const workerOptions=[{name:'Penny the Planter',emoji:'👩🏻‍🌾',cost:280,desc:'Plants seeds in empty beds automatically.'},{name:'Wally Watercan',emoji:'🧑🏽‍🌾',cost:420,desc:'Keeps every growing crop watered.'},{name:'Harvest Hank',emoji:'👨🏼‍🌾',cost:600,desc:'Harvests ripe crops while you explore.'}];
@@ -264,38 +264,24 @@
   function polygon(points,fill,stroke){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function drawTree(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ellipse(3,1,18,6,'#568c53');roundedRect(-3,-24,6,25,3,'#9a7045');ellipse(0,-30,19,22,'#73ac6a');ellipse(-11,-32,12,14,'#80b975');ellipse(9,-40,12,14,'#8cc57e');ellipse(8,-20,9,9,'#68a760');ellipse(-13,-19,3,3,'#f1bd61');ellipse(12,-33,3,3,'#e8a1a4');ctx.restore()}
   function drawFence(x1,y1,x2,y2){ctx.strokeStyle='#ead9ad';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.lineWidth=2;for(let i=0;i<=6;i++){const t=i/6,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;ctx.strokeStyle='#fff0ce';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x,y+7);ctx.stroke();ctx.strokeStyle='#cfb989';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x,y+7);ctx.stroke()}}
-  function drawHouse(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ellipse(2,9,42,9,'#78a66c66');polygon([[-34,-4],[0,-34],[34,-4],[28,20],[-28,20]],'#fff5d9');polygon([[-39,-5],[0,-43],[39,-5],[30,-1],[0,-31],[-30,-1]],'#dc9274');roundedRect(-7,3,14,17,5,'#a16e52');roundedRect(-24,-5,11,10,3,'#a7d5d1');roundedRect(13,-5,11,10,3,'#a7d5d1');roundedRect(-4,-44,8,16,2,'#bc7d62');ctx.restore()}
+  const decorDefaults={'Picket fence':[.5,.57],'Stepping stones':[.42,.78],'Pond & duck':[.12,.77],'Garden gnome':[.89,.77],'Tulip patch':[.85,.74],'Cozy treehouse':[.15,.55]};
+   function decorPoint(name){const saved=state.decorPositions[name],fallback=decorDefaults[name]||[.5,.75];return saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)?{x:saved.x*width,y:saved.y*height}:{x:fallback[0]*width,y:fallback[1]*height}}
+   function setDecorPoint(name,x,y){const pad=24;state.decorPositions[name]={x:Math.max(pad,Math.min(width-pad,x))/Math.max(width,1),y:Math.max(pad,Math.min(height-pad,y))/Math.max(height,1)}}
+   function decorationAt(x,y){for(let i=state.decor.length-1;i>=0;i--){const name=state.decor[i],p=decorPoint(name),radius=name==='Picket fence'?42:30;if(Math.hypot(x-p.x,y-p.y)<radius)return name}return null}
+   function drawDecorations(){state.decor.forEach(name=>{const p=decorPoint(name);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';if(name==='Picket fence'){drawFence(p.x-38,p.y+11,p.x-8,p.y-13);drawFence(p.x+8,p.y-13,p.x+38,p.y+11)}else if(name==='Pond & duck'){ellipse(p.x,p.y,23,11,'#7fc6bf');ellipse(p.x,p.y,17,7,'#a6ddd2');ctx.font='13px serif';ctx.fillText('🦆',p.x,p.y-1)}else if(name==='Stepping stones'){ctx.font='15px serif';ctx.fillText('🪨',p.x-13,p.y);ctx.fillText('🪨',p.x+4,p.y+5);ctx.fillText('🪨',p.x+18,p.y-5)}else if(name==='Tulip patch'){ctx.font='13px serif';ctx.fillText('🌷 🌷',p.x,p.y)}else{const emoji=decorationOptions.find(d=>d.name===name)?.emoji||'🪴';ctx.font=name==='Cozy treehouse'?'23px serif':'20px serif';ctx.fillText(emoji,p.x,p.y)}if(decorEditMode&&selectedDecoration===name){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(p.x,p.y,name==='Picket fence'?43:25,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}ctx.restore()})}
+   function drawHouse(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ellipse(2,9,42,9,'#78a66c66');polygon([[-34,-4],[0,-34],[34,-4],[28,20],[-28,20]],'#fff5d9');polygon([[-39,-5],[0,-43],[39,-5],[30,-1],[0,-31],[-30,-1]],'#dc9274');roundedRect(-7,3,14,17,5,'#a16e52');roundedRect(-24,-5,11,10,3,'#a7d5d1');roundedRect(13,-5,11,10,3,'#a7d5d1');roundedRect(-4,-44,8,16,2,'#bc7d62');ctx.restore()}
   function getGeometry(){const cols=Math.min(state.plots<=30?6:7,7),rows=Math.ceil(state.plots/cols);const tw=Math.min(49,(width-28)/(cols+rows*.52));const th=tw*.48;const totalW=(cols+rows)*tw/2;const x0=width/2, y0=height*.39;return {cols,rows,tw,th,x0,y0,totalW}}
   function tilePos(i,g){const col=i%g.cols,row=Math.floor(i/g.cols);return {x:g.x0+(col-row)*g.tw/2,y:g.y0+(col+row)*g.th/2,col,row}}
   function draw(){if(!ctx||!width)return;anim+=.018;ctx.clearRect(0,0,width,height);const g=getGeometry();
-    // Sunny farm sky and layered working-field landscape
-    const sky=ctx.createLinearGradient(0,0,0,height*.68);sky.addColorStop(0,'#bfe4ef');sky.addColorStop(.72,'#edf3d2');sky.addColorStop(1,'#d9dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,width,height*.68);
-    // Warm sun and soft clouds
-    ellipse(width*.82,height*.13,18,18,'#ffe58a');ellipse(width*.82,height*.13,11,11,'#fff1a8');
-    ellipse(width*.17,height*.15,27,7,'#ffffffcf');ellipse(width*.13,height*.145,14,10,'#ffffffe0');ellipse(width*.21,height*.14,17,9,'#ffffffe0');
-    ellipse(width*.56,height*.1,22,6,'#ffffffb8');ellipse(width*.53,height*.095,12,8,'#ffffffcf');ellipse(width*.59,height*.095,14,7,'#ffffffcf');
-    // Distant rolling fields
-    ctx.fillStyle='#8ebd78';ctx.beginPath();ctx.moveTo(0,height*.43);ctx.bezierCurveTo(width*.15,height*.29,width*.29,height*.44,width*.43,height*.34);ctx.bezierCurveTo(width*.61,height*.22,width*.78,height*.42,width,height*.29);ctx.lineTo(width,height*.66);ctx.lineTo(0,height*.66);ctx.fill();
-    ctx.fillStyle='#6da05f';ctx.beginPath();ctx.moveTo(0,height*.52);ctx.bezierCurveTo(width*.19,height*.39,width*.38,height*.54,width*.55,height*.43);ctx.bezierCurveTo(width*.73,height*.34,width*.84,height*.48,width,height*.39);ctx.lineTo(width,height*.7);ctx.lineTo(0,height*.7);ctx.fill();
-    // Strip-cropped fields in the distance
-    ctx.save();ctx.beginPath();ctx.moveTo(0,height*.46);ctx.lineTo(width,height*.35);ctx.lineTo(width,height*.66);ctx.lineTo(0,height*.66);ctx.closePath();ctx.clip();
-    for(let i=-2;i<10;i++){const y=height*(.46+i*.025);ctx.strokeStyle=i%3===0?'#d9c56f':'#aaca73';ctx.lineWidth=height*.018;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(width*.35,y-height*.035,width*.65,y+height*.02,width,y-height*.025);ctx.stroke()}ctx.restore();
-    // Farm buildings, windmill, and trees
-    ctx.fillStyle='#547c4a';ctx.beginPath();ctx.moveTo(0,height*.49);ctx.bezierCurveTo(width*.1,height*.43,width*.18,height*.52,width*.28,height*.48);ctx.lineTo(width*.28,height*.58);ctx.lineTo(0,height*.58);ctx.fill();
-    drawHouse(width*.78,height*.48,.56);drawTree(width*.12,height*.51,.78);drawTree(width*.91,height*.49,.7);drawTree(width*.94,height*.58,.58);
-    // Red barn and silver silo
-    ctx.save();ctx.translate(width*.67,height*.43);ctx.scale(.72,.72);polygon([[-38,-6],[0,-34],[38,-6],[38,24],[-38,24]],'#c7684f','#8f4c3c');polygon([[-44,-7],[0,-42],[44,-7],[36,-2],[0,-31],[-36,-2]],'#a84f3d','#7e3f34');polygon([[-10,24],[-10,5],[0,-3],[10,5],[10,24]],'#f2d9af','#8a5e43');ellipse(0,3,8,11,'#70513e');ctx.restore();
-    ctx.save();ctx.translate(width*.71,height*.39);ellipse(0,18,15,5,'#73877566');roundedRect(-10,-15,20,33,7,'#aebbb1','#7d9082');polygon([[-12,-14],[0,-25],[12,-14]],'#bec6bc','#7d9082');ctx.restore();
-    for(let i=0;i<13;i++){const x=(i*73+41)%Math.max(width,1),y=height*.46+((i*31)%75);if(x>width*.24&&x<width*.75)continue;ellipse(x,y,2,2,i%2?'#fff5c4':'#f7dfb5')}
-    // Workable dirt lane and broad pasture ground around the vegetable patch
+    // Simple blue sky behind one continuous muddy garden field.
+    const sky=ctx.createLinearGradient(0,0,0,height*.5);sky.addColorStop(0,'#72bde3');sky.addColorStop(1,'#b9e2f1');ctx.fillStyle=sky;ctx.fillRect(0,0,width,height*.49);
+    ctx.fillStyle='#79543b';ctx.fillRect(0,height*.49,width,height*.51);
+    ctx.fillStyle='#876044';ctx.beginPath();ctx.moveTo(0,height*.47);ctx.quadraticCurveTo(width*.5,height*.51,width,height*.47);ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.fill();
+    // Subtle muddy soil streaks; keep the horizon and backdrop uncluttered.
+    ctx.save();ctx.globalAlpha=.22;ctx.lineWidth=2;for(let i=0;i<10;i++){const y=height*(.57+i*.045);ctx.strokeStyle=i%2?'#b1845a':'#4e372b';ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(width*.5,y-3,width,y+2);ctx.stroke()}ctx.restore();
     const cx=g.x0,cy=g.y0;
-    polygon([[cx-g.totalW*.48,height*.62],[cx-g.totalW*.12,height*.62],[cx-g.totalW*.02,height],[cx-g.totalW*.58,height]],'#d2be88');
-    polygon([[cx-g.totalW*.38,height*.63],[cx-g.totalW*.17,height*.63],[cx-g.totalW*.09,height],[cx-g.totalW*.46,height]],'#bcaa78');
-    // Tire ruts and scattered gravel
-    ctx.strokeStyle='#a79a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-g.totalW*.34,height*.67);ctx.quadraticCurveTo(cx-g.totalW*.29,height*.79,cx-g.totalW*.38,height*.98);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-g.totalW*.22,height*.66);ctx.quadraticCurveTo(cx-g.totalW*.17,height*.79,cx-g.totalW*.25,height*.98);ctx.stroke();
-    for(let i=0;i<24;i++){const x=(i*67+31)%width,y=height*(.64+(i*23%30)/100);ellipse(x,y,1.2,0.8,i%3?'#9b925f':'#c3b98c')}
-    // Soft ground contact under the whole tilled patch (keeps beds on the floor)
-    ellipse(cx+2,cy+g.rows*g.th/2+8,g.totalW*.58,g.rows*g.th*.72,'#6f844a18');
+    // Soft ground contact under the cultivated plots.
+    ellipse(cx+2,cy+g.rows*g.th/2+8,g.totalW*.58,g.rows*g.th*.72,'#35271944');
     // Furthest tiles first for crisp isometric overlap
     for(let sum=0;sum<g.cols+g.rows;sum++)for(let row=0;row<g.rows;row++){const col=sum-row,i=row*g.cols+col;if(col<0||col>=g.cols||i>=state.plots)continue;const p=tilePos(i,g),tw=g.tw,th=g.th;const hover=i===hovered;const top=[[p.x,p.y-th/2],[p.x+tw/2,p.y],[p.x,p.y+th/2],[p.x-tw/2,p.y]];
       // Flush soil beds: no raised 3D block, and a subtle low rim only
@@ -310,7 +296,7 @@
     // Wide wooden farm fences around the whole field
     drawFence(Math.max(8,cx-g.totalW*.62),cy+g.rows*g.th*.38,Math.max(8,cx-g.totalW*.25),cy+g.rows*g.th*.68);
     drawFence(Math.min(width-8,cx+g.totalW*.25),cy+g.rows*g.th*.68,Math.min(width-8,cx+g.totalW*.62),cy+g.rows*g.th*.38);
-    if(state.decor.includes('Picket fence')){drawFence(cx-g.totalW*.42,cy+g.rows*g.th*.04,cx-g.totalW*.08,cy-g.rows*g.th*.28);drawFence(cx+g.totalW*.08,cy-g.rows*g.th*.28,cx+g.totalW*.42,cy+g.rows*g.th*.04)}
+    
     // Foreground hay bales, watering trough, and a working tractor
     ctx.save();ctx.translate(width*.88,height*.78);roundedRect(-18,-11,36,13,3,'#d9ae52','#b78b39');roundedRect(-14,-8,28,7,2,'#edc95f');ctx.restore();
     ctx.save();ctx.translate(width*.91,height*.82);roundedRect(-18,-11,36,13,3,'#d9ae52','#b78b39');roundedRect(-14,-8,28,7,2,'#edc95f');ctx.restore();
