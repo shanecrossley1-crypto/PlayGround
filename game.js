@@ -57,8 +57,7 @@ makeHut(-8,-4,'#e8b85a','SEED SHOP');makeHut(8,-4,'#d98866','HAROLD\'S PETS');ma
 // NPCs with adorable, simple stylized bodies
 function makePerson(x,z,shirt,hat,kind='farmer'){const g=group(scene,x,0,z);const skin=mat('#f2c69b'),top=mat(shirt),pants=mat('#546c56');cylinder(g,0,.38,0,.26,.31,.68,pants);sphere(g,0,1.05,0,.34,top,1,.95,.75);sphere(g,0,1.62,0,.32,skin,1,.95,.95);sphere(g,-.115,1.66,.277,.036,mat('#263b32'));sphere(g,.115,1.66,.277,.036,mat('#263b32'));box(g,0,1.49,.3,.14,.035,.04,mat('#a65e4e'),.02);const h=cylinder(g,1.87,0,.0,.38,.38,.12,mat(hat),12);h.rotation.z=Math.PI/2; // adjust geometry cylinder is vertical: reposition below
 h.position.set(0,1.9,0);cylinder(g,0,1.79,0,.25,.25,.19,mat(hat),12);sphere(g,-.4,1.05,0,.12,top,.8,1,1);sphere(g,.4,1.05,0,.12,top,.8,1,1);return g}
-const harold=makePerson(6.8,-2.4,'#a4bd72','#d8894d');harold.rotation.y=-.35;
-const bobs=makePerson(-.7,-8,'#7797a2','#d8b85b');bobs.scale.set(.9,.9,.9);
+
 const player=group(scene,0,0,6.2);makePerson(0,0,'#74a85f','#eac667');
 // Make a tiny bouncing companion
 const pet=group(scene,.65,0,6.65);sphere(pet,0,.3,0,.3,mat('#e9a95b'),1,.85,1);sphere(pet,-.1,.37,.23,.045,mat('#27352b'));sphere(pet,.1,.37,.23,.045,mat('#27352b'));sphere(pet,-.13,.23,.22,.07,mat('#fff3d6'),.6,.6,.6);sphere(pet,.13,.23,.22,.07,mat('#fff3d6'),.6,.6,.6);sphere(pet,0,.06,0,.08,mat('#8b623d'),1,.6,1);
