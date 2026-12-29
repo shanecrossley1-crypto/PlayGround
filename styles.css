@@ -1719,6 +1719,53 @@ button{
 .hg-locked p{font-size:11px;line-height:1.5;color:var(--muted);margin:5px 0 0}
 .hg-note{font-size:9.5px;line-height:1.5;color:var(--muted);text-align:center;margin:0}
 
+/* ---------- Fruit machine reels ---------- */
+.slot-machine{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  max-width:260px;
+  margin:0 auto;
+  padding:12px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#3b1d12,#7c2d12 60%,#9a3412);
+  box-shadow:inset 0 0 0 2px #ffffff1a,inset 0 8px 18px #00000066,0 10px 24px rgba(59,29,18,.22);
+}
+.slot-window{
+  width:64px;
+  height:72px;
+  overflow:hidden;
+  position:relative;
+  border-radius:12px;
+  background:#fff8ec;
+  border:2px solid #f4c27a;
+  box-shadow:inset 0 5px 12px rgba(0,0,0,.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.slot-window::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 35%,transparent 65%,rgba(0,0,0,.18));
+}
+.slot-reel{display:flex;flex-direction:column;width:100%}
+.slot-reel span{
+  height:72px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  font-size:34px;
+  line-height:1;
+}
+.slot-reel.spin{animation:slotSpin .55s linear infinite}
+.slot-reel.settled{animation:slotSettle .35s ease}
+@keyframes slotSpin{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes slotSettle{0%{transform:translateY(-10%)}70%{transform:translateY(3%)}100%{transform:translateY(0)}}
+.slot-hint{text-align:center;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.3px;margin:12px 0 0}
+
 .locked-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
