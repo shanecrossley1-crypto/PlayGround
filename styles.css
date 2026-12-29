@@ -1766,6 +1766,110 @@ button{
 @keyframes slotSettle{0%{transform:translateY(-10%)}70%{transform:translateY(3%)}100%{transform:translateY(0)}}
 .slot-hint{text-align:center;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.3px;margin:12px 0 0}
 
+/* ---------- Virtual horse racing ---------- */
+.race-intro{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.horse-pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.horse-pick{
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  text-align:left;
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  cursor:pointer;
+  transition:var(--transition);
+}
+.horse-pick:hover{border-color:#b9cdbd;background:#fbfdf9;transform:translateY(-1px)}
+.horse-pick:active{transform:scale(.98)}
+.horse-swatch{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:3px solid #fff;
+  box-shadow:0 0 0 1px #d9dfd8,0 3px 8px rgba(0,0,0,.12);
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  margin-bottom:3px;
+}
+.horse-pick strong{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.horse-pick small{font-size:9px;color:var(--muted);line-height:1.3}
+.race-track{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  border-radius:16px;
+  border:1px solid #d8e6d5;
+  background:#f2f8ef;
+}
+.race-lane{display:flex;align-items:center;gap:7px;min-width:0}
+.race-lane-label{
+  width:50px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.3px;
+  color:var(--ink-soft);
+}
+.race-lane-label i{width:8px;height:8px;border-radius:50%;display:block;flex-shrink:0;box-shadow:0 0 0 1px #ffffff}
+.race-lane-track{
+  position:relative;
+  flex:1;
+  min-width:0;
+  height:38px;
+  border-radius:10px;
+  overflow:hidden;
+  background:repeating-linear-gradient(90deg,#e5f0e1 0 18px,#edf6ea 18px 36px);
+  border:1px solid #d9e7d5;
+}
+.race-finish-line{
+  position:absolute;
+  top:0;
+  bottom:0;
+  right:5px;
+  width:5px;
+  opacity:.72;
+  background:repeating-linear-gradient(0deg,#26322d 0 4px,#ffffff 4px 8px);
+}
+.race-runner{
+  position:absolute;
+  top:50%;
+  left:2%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  gap:2px;
+  transition-property:left;
+  transition-timing-function:cubic-bezier(.22,.72,.35,1);
+  transition-duration:0s;
+  will-change:left;
+}
+.race-horse{font-size:23px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
+.race-colour-dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);
+  flex-shrink:0;
+}
+.race-status{text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 0}
+.race-result-card{text-align:center;padding:6px 2px 10px}
+.race-result-icon{font-size:42px;line-height:1;display:block;margin-bottom:8px}
+.race-result-card h3{font:700 19px 'Playfair Display',serif;margin:0 0 10px}
+.race-result-card p{font-size:12px;line-height:1.55;margin:4px 0}
+
 .locked-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
@@ -1804,18 +1908,193 @@ button{
   flex-shrink:0;
 }
 
+/* ---------- Spark Dating ---------- */
+.phone-app-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 14px 0;
+  font-size:11px;
+  font-weight:800;
+  color:var(--ink);
+}
+.phone-app-head>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.dating-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 14px 0;
+  padding:14px;
+  border-radius:20px;
+  color:#fff;
+  background:linear-gradient(135deg,#ff5f8f,#ff8a5b 55%,#ffc371);
+  box-shadow:0 10px 22px rgba(246,90,130,.25);
+}
+.dating-banner-copy{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.dating-banner-kicker{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.9}
+.dating-banner-copy strong{font:700 20px 'Playfair Display',serif;margin:2px 0}
+.dating-banner-copy small{font-size:10px;opacity:.92}
+.dating-banner-icon{font-size:34px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+
+.dating-notice{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin:10px 14px 0;
+  padding:11px 12px;
+  border-radius:14px;
+  font-size:10px;
+}
+.dating-notice strong{font-size:12px}
+.dating-notice small{font-size:10px;color:var(--muted);line-height:1.4}
+.dating-notice-partner{background:#fff7e0;border:1px solid #f2dfa8}
+.dating-notice-sti{background:#fde8e3;border:1px solid #f3c6bb}
+.dating-notice-sti small{color:#9a3c27}
+.dating-notice-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+
+.dating-hint{font-size:10px;line-height:1.45;color:var(--muted);margin:10px 14px 8px}
+
+.dating-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  padding:0 14px 18px;
+}
+.dating-card{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding:8px;
+  border:1px solid #f1e6ea;
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff,#fffafc);
+  box-shadow:0 4px 14px rgba(140,60,90,.07);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  text-align:left;
+  cursor:pointer;
+  transition:var(--transition);
+}
+.dating-card:active{transform:scale(.97)}
+.dating-card.vip{
+  border-color:#f0c96d;
+  background:linear-gradient(180deg,#fffdf5,#fff5df);
+  box-shadow:0 6px 18px rgba(201,162,39,.16);
+}
 .dating-photo{
-  width:72px;
-  height:72px;
-  border-radius:16px;
+  position:relative;
+  width:100%;
+  height:88px;
+  border-radius:13px;
   background:linear-gradient(135deg,#f5f7fa,#c3cfe2);
-  font-size:30px;
+  font-size:38px;
   display:grid;
   place-items:center;
   font-weight:700;
+  overflow:hidden;
+  flex-shrink:0;
 }
+.dating-photo::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 45%,rgba(0,0,0,.12));
+  pointer-events:none;
+}
+.dating-photo em{
+  position:absolute;
+  top:7px;
+  right:7px;
+  z-index:1;
+  font-style:normal;
+  font-size:13px;
+  background:#fff;
+  border-radius:999px;
+  padding:2px 5px;
+  box-shadow:0 3px 8px rgba(0,0,0,.12);
+}
+.dating-photo.big{width:110px;height:110px;font-size:46px;margin:0 auto 10px;border-radius:28px}
+.dating-card-info{display:flex;flex-direction:column;min-width:0;padding:0 2px 2px}
+.dating-card-info strong{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dating-card-info small{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dating-card.vip .dating-card-info strong{color:#8a5a00}
 
-.dating-photo.big{width:110px;height:110px;font-size:46px;margin:0 auto 10px}
+.dating-profile-card{overflow:hidden;padding:0!important;margin-top:10px}
+.dating-profile-cover{
+  position:relative;
+  height:128px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.dating-profile-avatar{
+  width:88px;
+  height:88px;
+  border-radius:28px;
+  background:#ffffff35;
+  border:3px solid #ffffff80;
+  display:grid;
+  place-items:center;
+  font-size:44px;
+  box-shadow:0 10px 26px rgba(0,0,0,.18);
+}
+.dating-cover-badge{
+  position:absolute;
+  top:10px;
+  right:10px;
+  background:#fff;
+  color:#8a5a00;
+  border-radius:999px;
+  padding:4px 9px;
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  box-shadow:0 4px 10px rgba(0,0,0,.12);
+}
+.dating-profile-heading{padding:12px 14px 0;text-align:center}
+.dating-profile-heading h2{font:700 21px 'Playfair Display',serif;margin:0 0 5px;color:var(--ink)}
+.dating-status-pill{
+  display:inline-block;
+  font-size:9.5px;
+  font-weight:700;
+  color:#8d4f63;
+  background:#fff0f5;
+  border-radius:999px;
+  padding:4px 9px;
+}
+.dating-status-pill.vip{color:#8a5a00;background:#fff3d6}
+.dating-bio{font-size:12px;line-height:1.55;color:var(--ink-soft);margin:10px 14px;text-align:center}
+.dating-tags{justify-content:center;margin:0 14px!important}
+.dating-tags .tag{background:var(--green2);color:var(--green)}
+.dating-profile-actions{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.dating-profile-actions .primary-btn{width:100%;margin:0}
+.dating-action-btn{
+  width:100%;
+  border:1px solid #f1d7df;
+  background:#fff7fa;
+  color:#9a3f62;
+  border-radius:12px;
+  padding:10px 12px;
+  font:700 11px 'DM Sans',sans-serif;
+  cursor:pointer;
+  transition:var(--transition);
+}
+.dating-action-btn:hover{background:#ffeff5;border-color:#eab7ca}
+.dating-action-btn.one-night{background:#fde8e3;border-color:#f3c6bb;color:#9a3c27}
+.dating-age-note{font-size:10px;color:var(--muted);text-align:center}
+.dating-safety-note{font-size:9.5px;line-height:1.5;color:var(--muted);margin:0 14px 14px}
+.dating-messages-card h3{margin:0 0 8px;font-size:13px}
+.chat-list{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto}
+.chat-bubble{padding:8px 10px;border-radius:14px;font-size:11px;line-height:1.45;max-width:85%}
+.chat-bubble.them{background:#f1f4f1;color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.chat-bubble.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.dating-empty{font-size:11px;color:var(--muted);margin:0}
 
 /* ---------- Misc ---------- */
 .muted{color:var(--muted)}
