@@ -1639,6 +1639,86 @@ button{
   margin-top:10px;
 }
 
+/* ---------- Harold's Gaming ---------- */
+.hg-app{
+  padding:12px 14px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+  background:linear-gradient(180deg,#fff7ed 0%,#f7f9f6 200px);
+}
+.hg-hero{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border-radius:16px;
+  color:#fff;
+  background:linear-gradient(135deg,#7c2d12,#b45309 60%,#d97706);
+  box-shadow:0 8px 18px rgba(124,45,18,.22);
+}
+.hg-hero-icon{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  background:#ffffff24;
+  border:1px solid #ffffff44;
+  display:grid;
+  place-items:center;
+  font-size:26px;
+  flex-shrink:0;
+}
+.hg-hero-copy{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.hg-kicker{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;opacity:.85}
+.hg-hero-copy strong{font-size:20px;font-weight:800}
+.hg-hero-copy small{font-size:10px;opacity:.9;margin-top:2px}
+.hg-games{display:flex;flex-direction:column;gap:10px}
+.hg-game{
+  width:100%;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#fff;
+  color:var(--ink);
+  text-align:left;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(22,35,30,.05);
+  transition:var(--transition);
+}
+.hg-game:hover{border-color:#d7b48a;transform:translateY(-1px)}
+.hg-game:active{transform:scale(.98)}
+.hg-game-icon{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border-radius:12px;
+  background:#fff3e0;
+  display:grid;
+  place-items:center;
+  font-size:23px;
+}
+.hg-game-copy{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+.hg-game-copy strong{font-size:12px;font-weight:800}
+.hg-game-copy small{font-size:9.5px;color:var(--muted);margin-top:3px}
+.hg-game-go{font-size:10px;font-weight:800;color:#b45309;white-space:nowrap;flex-shrink:0}
+.hg-locked{
+  text-align:center;
+  padding:20px 14px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fff;
+}
+.hg-locked span{font-size:30px;display:block;margin-bottom:6px}
+.hg-locked strong{display:block;font-size:14px}
+.hg-locked p{font-size:11px;line-height:1.5;color:var(--muted);margin:5px 0 0}
+.hg-note{font-size:9.5px;line-height:1.5;color:var(--muted);text-align:center;margin:0}
+
 .locked-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
