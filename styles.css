@@ -374,6 +374,7 @@ button{
 
 .hero-bottom{
   display:flex;
+  flex-wrap:wrap;
   gap:10px;
   margin-top:auto;
 }
@@ -757,6 +758,25 @@ button{
   border-radius:5px;
   transition:width .3s;
 }
+
+.dream-card-bottom{
+  margin-top:18px;
+  padding:14px 18px;
+  border-radius:16px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px 24px;
+  align-items:center;
+}
+
+.dream-card-bottom .card-topline{justify-content:flex-start;gap:8px}
+.dream-card-bottom .dream-icon{font-size:17px}
+.dream-card-bottom h3{font-size:16px;margin:7px 0 2px}
+.dream-card-bottom p{font-size:11px;line-height:1.4}
+.dream-bottom-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:170px}
+.dream-card-bottom .dream-progress{width:170px;margin-top:0;height:4px}
+.dream-card-bottom .text-button{width:auto;border:0;background:none;color:var(--green);font-size:11px;padding:4px 0;margin:0;text-align:right}
+.dream-card-bottom .text-button:hover{background:none;text-decoration:underline}
 
 .balance-card{
   display:flex;
@@ -1188,10 +1208,11 @@ button{
   .dashboard-grid{grid-template-columns:1fr;gap:14px}
   .hero-card{min-height:265px;padding:24px}
   .hero-card h2{font-size:34px}
-  .dream-card{min-height:150px}
-  .side-stack{display:grid;grid-template-columns:1fr 1fr}
-  .side-stack .dream-card{grid-column:span 2}
-  .side-stack .balance-card{grid-column:span 1}
+  .side-stack{display:block}
+  .dream-card-bottom{grid-template-columns:1fr;padding:14px 16px}
+  .dream-bottom-side{min-width:0;align-items:stretch}
+  .dream-card-bottom .dream-progress{width:100%}
+  .dream-card-bottom .text-button{text-align:left}
   .stats-strip{margin-top:12px;grid-template-columns:repeat(2,1fr)}
   .stat:nth-child(2):after{display:none}
   .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
