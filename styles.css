@@ -1093,8 +1093,26 @@ button{
   backdrop-filter:blur(12px);
 }
 
-.mobile-age-up{
-  display:none;
+.nav-age-up{
+  color:var(--green);
+  background:#eef5ee;
+}
+
+.nav-age-up span{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--green);
+  color:#fff;
+  font-size:20px;
+  font-weight:800;
+}
+
+.nav-age-up:focus-visible{
+  outline:3px solid var(--lime);
+  outline-offset:2px;
 }
 
 .nav-item{
@@ -1194,32 +1212,8 @@ button{
   .career-hero .big-icon{font-size:40px}
   .bottom-nav{display:flex}
   .bottom-nav .nav-item{flex:1;min-width:0;padding:8px 2px}
+  .bottom-nav .nav-age-up{flex:0 0 64px}
   .age-dock{display:none}
-  .mobile-age-up{
-    position:fixed;
-    z-index:56;
-    left:50%;
-    bottom:calc(82px + env(safe-area-inset-bottom));
-    width:min(340px,calc(100vw - 32px));
-    min-height:48px;
-    padding:7px 16px;
-    border:0;
-    border-radius:14px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    transform:translateX(-50%);
-    background:var(--green);
-    color:#fff;
-    box-shadow:0 8px 20px rgba(36,94,79,.28);
-    font:700 12px 'DM Sans',sans-serif;
-    cursor:pointer;
-  }
-  .mobile-age-up strong{font-size:13px}
-  .mobile-age-up:hover{background:var(--green-dark)}
-  .mobile-age-up:active{filter:brightness(.94)}
-  .mobile-age-up:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
   .dock-caption strong{font-size:11px}
 }
 
