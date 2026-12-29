@@ -8,12 +8,13 @@ const careers=[
 const defaultState={started:false,name:'Avery',age:17,energy:72,happiness:68,fitness:55,smarts:60,creativity:58,finance:850,career:null,jobTitle:null,degree:null,university:false,universityYears:0,school:true,phoneApp:'social',tab:'details',log:['Started your story.','At 17, the whole of life is ahead of you.']};
 let state;
 try{state=JSON.parse(localStorage.getItem('lifesabit-save'))||structuredClone(defaultState)}catch(e){state=structuredClone(defaultState)}
+if(!state.firstName){state.firstName=state.name||'Avery';state.secondName='';state.birthTown='';state.birthCountry='';}
 function save(){localStorage.setItem('lifesabit-save',JSON.stringify(state))}
 function closeModal(){const m=$('#modal-root');if(m)m.innerHTML=''}
 function openModal(html){$('#modal-root').innerHTML=`<div class="modal-backdrop" data-action="close-modal"><div class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">${html}</div></div>`}
 function showToast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2400)}
 function setTab(tab){state.tab=tab;save();render()}
-function newGameModal(){openModal(`<div class="eyebrow">A NEW LIFE</div><h2>What should we call you?</h2><p>Every story begins somewhere.</p><label for="name-input">Your name</label><input id="name-input" maxlength="18" value="${esc(state.name)}"><div class="modal-actions"><button class="btn btn-primary" data-action="start-life">Begin at 17</button></div>`)}
+function newGameModal(){openModal(`<div class="eyebrow">A NEW LIFE</div><h2>What should we call you?</h2><p>Every story begins somewhere.</p><div class="onboarding-fields"><label for="first-name-input">First name</label><input id="first-name-input" maxlength="18" value="${esc(state.firstName||'Avery')}"><label for="second-name-input">Second name</label><input id="second-name-input" maxlength="18" value="${esc(state.secondName||'')}"><label for="birth-town-input">Town you were born in</label><input id="birth-town-input" maxlength="40" value="${esc(state.birthTown||'')}"><label for="birth-country-input">Country you were born in</label><input id="birth-country-input" maxlength="40" value="${esc(state.birthCountry||'')}"></div><div class="modal-actions"><button class="btn btn-primary" data-action="start-life">Begin at 17</button></div>`)}
 function nav(){return [['details','Details','◫'],['school','School/Career','⌂'],['phone','Phone','▣'],['age','Age Up','↗'],['world','World','◎'],['career','Career','○']].map(([id,label,icon])=>`<button class="nav-item ${state.tab===id?'active':''}" data-tab="${id}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}
 function render(){ $('#nav').innerHTML=nav(); const views={details:detailsView,school:schoolView,phone:phoneView,age:ageView,world:worldView,career:careerView}; $('#view').innerHTML=(views[state.tab]||detailsView)(); }
 
@@ -30,7 +31,7 @@ function clamp(n){return Math.max(0,Math.min(100,n))}
 function logChange(text){state.log.push(text);if(state.log.length>30)state.log.shift()}
 function perform(action,el){
  if(action==='close-modal'){closeModal();return}
- if(action==='start-life'){const v=$('#name-input').value.trim();if(v)state.name=v;state.started=true;closeModal();save();render();showToast(`Welcome to your life, ${state.name}.`);return}
+ if(action==='start-life'){const first=$('#first-name-input').value.trim();const second=$('#second-name-input').value.trim();const town=$('#birth-town-input').value.trim();const country=$('#birth-country-input').value.trim();if(!first||!second||!town||!country){showToast('Please complete all four details.');return}state.firstName=first;state.secondName=second;state.birthTown=town;state.birthCountry=country;state.name=`${first} ${second}`;state.started=true;closeModal();save();render();showToast(`Welcome to your life, ${first}.`);return}
  if(action==='save-name'){const v=$('#name-input').value.trim();if(v)state.name=v;closeModal();save();render();return}
  if(action==='study'){state.smarts=clamp(state.smarts+4);state.energy=clamp(state.energy-5);logChange('Spent time studying.');showToast('+4 smarts')}
  if(action==='gym'){state.fitness=clamp(state.fitness+5);state.energy=clamp(state.energy-7);logChange('Built a little strength.');showToast('+5 fitness')}
