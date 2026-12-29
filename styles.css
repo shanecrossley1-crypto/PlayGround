@@ -904,6 +904,7 @@ button{
 }
 
 .career-option:hover{border-color:#a8c2a6;background:#f5f8f5}
+.career-option:disabled{opacity:.55;cursor:not-allowed;background:#fafbf9}
 
 .career-option strong{font-size:12px;display:block}
 .career-option small{display:block;color:var(--muted);margin-top:5px;font-size:10px}
@@ -1293,8 +1294,10 @@ button{
   .career-hero{padding:20px;flex-direction:column;gap:14px;align-items:flex-start}
   .career-hero .big-icon{font-size:40px}
   .bottom-nav{display:flex}
-  .bottom-nav .nav-item{flex:1;min-width:0;padding:8px 2px}
-  .bottom-nav .nav-age-up{flex:0 0 64px}
+  .bottom-nav .nav-item{flex:1;min-width:0;padding:8px 1px}
+  .bottom-nav .nav-item span{font-size:20px}
+  .bottom-nav .nav-item small{font-size:8px}
+  .bottom-nav .nav-age-up{flex:0 0 54px}
   .age-dock{display:none}
   .dock-caption strong{font-size:11px}
 }
@@ -2845,3 +2848,11 @@ button{
 .hg-game-go{font-size:8px;background:#fff1dd;border:1px solid #ffddb5;border-radius:999px;padding:4px 8px;color:#9a3d08}
 .hg-locked{border-radius:18px;border-color:#eadfce;background:#fffdf9;padding:22px 14px}
 .hg-note{font-size:8.5px;color:#9a8b7a;padding-bottom:4px}
+
+
+/* ---------- Fame & spotlight ---------- */
+.fame-hero{
+  background:linear-gradient(125deg,#2d243f,#4a3560 60%,#a6793c);
+}
+.fame-hero .career-progress{background:#ffffff2b}
+.fame-hero .career-level{color:#fff4cf}
