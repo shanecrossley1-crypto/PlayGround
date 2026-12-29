@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>life's a bit — your life, one year at a time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#details" aria-label="Life's a bit home"><span class="brand-mark">lb<span>·</span></span><span class="brand-name">life's a bit</span></a>
+      <div class="top-context"><span class="live-dot"></span><span id="season-label">YOUR STORY, YOUR PACE</span></div>
+      <div class="top-actions"><button class="icon-button" id="sound-toggle" aria-label="Toggle sound" title="Sound">♪</button><button class="avatar-mini" id="profile-button" aria-label="Profile">A</button></div>
+    </header>
+    <main id="view" aria-live="polite"></main>
+    <nav class="bottom-nav" aria-label="Main navigation" id="nav"></nav>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="modal-root"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
